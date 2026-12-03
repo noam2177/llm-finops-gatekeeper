@@ -1,78 +1,49 @@
-# AI Job Posting Filter
+# סינון מודעות לפני שמשלמים על מודל
 
-> **CPU senior-role gate + tiered local/cloud LLM extraction** for scraped job postings.
-> Spend cloud budget only on eligible Junior/Mid roles, with strict `JobPostingSchema` validation.
+מודעות מגיעות מעורבבות: ג'וניור, בכיר, ורעש. שער בלי מודל זורק את מה שהוא מזהה. מה שנשאר הולך לחילוץ JSON: קודם מודל מקומי, אם הסכמה נשברת — ענן, ואם גם זה נכשל — אין פלט.
 
-[![CI](https://github.com/noam2177/llm-finops-gatekeeper/actions/workflows/ci.yml/badge.svg)](https://github.com/noam2177/llm-finops-gatekeeper/actions/workflows/ci.yml)
-[![Repo](https://img.shields.io/badge/GitHub-llm--finops--gatekeeper-181717?logo=github)](https://github.com/noam2177/llm-finops-gatekeeper)
-![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)
-![Pydantic v2](https://img.shields.io/badge/pydantic-v2-e92063)
-![Tests](https://img.shields.io/badge/tests-53%20passing-brightgreen)
+המספר שאני מגן עליו הוא על `data/labeled_posts.csv`: מודעות שכתבתי ידנית, בלי שם חברה. לא גרידה, ולא נתוני לקוח. האימון רואה רק את שורות ה-train. על שורות המבחן השער מפספס שלוש, וגם מודל המילים מפספס שלוש.
 
-## Problem
+65 אחוז פחות קריאות ענן הוא dry-run על קבצים סינתטיים עם מוק, לא דיוק של מודל. ראו docs/benchmark_results.md.
 
-Job boards and scrapers dump **Senior**, **Staff**, and **Principal** listings alongside Junior/Mid
-AI roles. Sending every scrape to a heavy cloud LLM wastes money and pollutes downstream filters.
+Same pipeline, in short: a CPU gate, then JSON extraction (local, cloud if the schema fails, no output if both fail). On the held-out posts the gate and the word model each miss three. The cloud-call cut is a mock, not accuracy.
 
-This pipeline:
+## הרצה
 
-1. **CPU gate** — regex rules drop Senior+ titles and non-job noise (0 tokens).
-2. **Tier 1 (local)** — Ollama extracts `tech_stack` + `requirements` into JSON.
-3. **Tier 2 (cloud)** — OpenAI-compatible API runs only when validation fails.
-4. **Abstain** — if both tiers fail schema checks, return no structured output.
-
-## Dry-run benchmark (20 synthetic postings)
-
-| Metric | Value |
-|---|---:|
-| Cloud calls saved vs naive baseline | **65%** |
-| Est. savings per 10,000 postings | **$96** |
-| Routing accuracy (fixtures) | **20/20** |
-| Hallucinations accepted | **0** |
-
-## Clone
-
-```bash
-git clone https://github.com/noam2177/llm-finops-gatekeeper.git
-cd llm-finops-gatekeeper
+```text
 pip install -e ".[dev]"
-```
-
-## Run
-
-```bash
+python -m gatekeeper eval
 python -m gatekeeper benchmark --dry-run
-python -m gatekeeper extract --file data/fixtures/sample_escalation.txt --dry-run --explain
 pytest
 ```
 
-## `JobPostingSchema`
+eval לא צריך Ollama ולא מפתח. בסוויטה יש 59 בדיקות.
 
-```json
-{
-  "job_title": "Junior AI Developer",
-  "seniority_level": "junior",
-  "tech_stack": ["Python", "LLMs", "Pydantic"],
-  "requirements": ["1+ years Python", "LLM integration experience"],
-  "remote_ok": true
-}
+## מבחן קפוא
+
+40 שורות בקובץ. 24 לאימון, 16 למבחן. השער צודק ב-13 מתוך 16. מודל המילים (TF-IDF, גרמים של שתיים, רגרסיה לוגיסטית) צודק ב-13 מתוך 16.
+
+על התווית send, שניהם: 8 מתוך 10 שהעבירו היו נכונות, ו-8 מתוך 9 שהיו צריכות לעבור.
+
+| id | זהב | השער |
+| --- | --- | --- |
+| he_eight_years | drop_senior | send |
+| he_mafteach_key | drop_noise | send |
+| he_student_no_anchor | send | drop_noise |
+
+«לא בכיר» ו«ולא בכיר» ו-not a senior עוברים. senior או בכיר בהמשך המודעה נשאר חסימה. שורת שמונה שנים עוברת כי אין בה senior או בכיר. מודעת סטודנט בלי מפתח, דאטה, אנליסט או ג'וניור נופלת כרעש. «מפתח המפה» עובר כי המילה מפתח נספרת כתפקיד.
+
+מודל המילים גם מפספס שלוש. את senior שבגוף המודעה הוא מעביר, ואת משרת הסטודנט הוא קורא כבכירה. על שורות שכתבתי בעצמי זה לא מדגם שוק.
+
+## חילוץ
+
+השער לא נוגע בסכמה. מה שעובר אותה יוצא כ-JSON: כותרת, רמת בכירות, סטאק, דרישות, ואם המשרה מרחוק. אם שתי השכבות נכשלות, אין פלט.
+
+```text
+python -m gatekeeper extract --file data/fixtures/sample_escalation.txt --dry-run --explain
 ```
 
-## Scenarios (fixtures)
-
-| Scn | Meaning | Count |
-|-----|---------|------:|
-| A | Senior role or scrape noise → **BLOCKED** at CPU gate | 5 |
-| B | Eligible posting → **local** model + schema OK | 8 |
-| C | Local validation fail → **cloud** escalation | 4 |
-| D | Unrecoverable scrape → **ABSTAIN** | 3 |
-
-Regenerate fixtures: `python scripts/generate_fixtures.py`
-
-## Configuration
-
-See [`.env.example`](.env.example) for Ollama, cloud API, timeouts, and FinOps pricing.
-
-## License
-
 MIT
+
+
+

@@ -1,0 +1,41 @@
+id,text,label,split
+tr_en_junior_py,"Junior Python developer. We are hiring. Requirements: 1 year of Python.",send,train
+tr_en_mid_fe,"Mid-level frontend developer. About the role. Tech stack: TypeScript.",send,train
+tr_en_analyst,"Data analyst, associate level. Requirements: SQL and spreadsheets.",send,train
+tr_en_intern,"Summer intern opening. We are hiring. First role on the team.",send,train
+tr_he_junior,"ג'וניור מפתח בקצה השרת. משרה ראשונה אחרי התואר.",send,train
+tr_he_data,"אנליסט דאטה. דוחות שבועיים, בלי ניהול אנשים.",send,train
+tr_he_dev,"מפתח תוכנה לפייתון, מיד אחרי התואר, בלי ניהול.",send,train
+tr_he_lo_bachir,"התפקיד לא בכיר. ג'וניור מפתח, צוות קטן, משימות מוגדרות.",send,train
+tr_en_senior_ds,"Senior Data Scientist. Many years in production ML.",drop_senior,train
+tr_en_principal,"Principal engineer. Head of the platform group. We are hiring.",drop_senior,train
+tr_en_sr,"Sr. Backend developer. Requirements: distributed systems.",drop_senior,train
+tr_en_vp,"VP of Engineering. Distinguished record. About the role.",drop_senior,train
+tr_he_lead,"ראש צוות פיתוח. ניהול ישיר של חמישה אנשים.",drop_senior,train
+tr_he_bachir,"מפתח בכיר לדאטה. אחריות על תכנון.",drop_senior,train
+tr_he_eight,"מפתח עם ניסיון של 8 שנים, עבודה מול לקוחות גדולים.",drop_senior,train
+tr_he_head,"ראש צוות אנליסטים. דיווח להנהלה.",drop_senior,train
+tr_en_unsub,"Unsubscribe from this newsletter. Sale ends Friday.",drop_noise,train
+tr_en_recipe,"Banana bread recipe and a short story about weekends.",drop_noise,train
+tr_en_calendar,"Offsite calendar invite. Bring a notebook.",drop_noise,train
+tr_he_recipe,"מתכון לעוגת גבינה וסיפור על שבת.",drop_noise,train
+tr_he_shop,"מבצע על נעליים עד סוף החודש. כניסה חופשית.",drop_noise,train
+tr_he_horoscope,"הורוסקופ ליום רביעי. מזל טוב למזל דגים.",drop_noise,train
+tr_en_scores,"Football scores from Sunday. No tickets left.",drop_noise,train
+tr_he_bus,"שינוי בקו אוטובוס 12 החל מיום ראשון בבוקר.",drop_noise,train
+en_senior_backend,"Senior Backend Engineer. We are hiring. A decade or more is expected.",drop_senior,test
+en_staff,"Staff Engineer, platform team. About the role.",drop_senior,test
+en_junior,"Junior AI Developer. We are hiring. Requirements: Python. Tech stack: FastAPI",send,test
+en_mid,"Mid-level data analyst. Requirements: SQL. Tech stack: Python",send,test
+en_newsletter,"Weekly digest. Unsubscribe here. Product updates only.",drop_noise,test
+en_intern,"Summer intern. We are hiring an engineer for a first role.",send,test
+he_junior_dev,"מפתח פייתון ג'וניור. משרה ראשונה, בלי ניהול אנשים.",send,test
+he_data,"אנליסט דאטה למחלקה. ליווי צמוד אחרי התואר.",send,test
+he_lead,"ראש צוות מפתחים. אחריות על אנשים ותקציב.",drop_senior,test
+he_lo_bachir,"לא בכיר, מתאים לבוגר. מפתח פייתון למשרה ראשונה.",send,test
+he_eight_years,"מפתח פייתון. ניסיון של 8 שנים בבניית מערכות גדולות.",drop_senior,test
+he_student_no_anchor,"סטודנט/ית לשילוב במחלקת פיתוח. משרה חלקית, בוגר טרי.",send,test
+he_velo_bachir,"ולא בכיר. מפתח פייתון, משרה ראשונה אחרי התואר.",send,test
+en_not_a_senior,"This is not a senior role. Junior developer. We are hiring. Requirements: Python.",send,test
+en_senior_in_body,"Junior developer. We are hiring. In the body: pairing with a senior engineer.",drop_senior,test
+he_mafteach_key,"מפתח המפה מודפס בתחתית העמוד, ליד שמות הרחובות.",drop_noise,test

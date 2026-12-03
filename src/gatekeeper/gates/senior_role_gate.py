@@ -14,6 +14,10 @@ _SENIOR_RE = re.compile(
     r"(\bsenior\b|\bsr\.?\b|\bstaff\s+engineer\b|\bprincipal\b|"
     r"\bdistinguished\b|\bhead\s+of\b|\bvp\s+of\b|\b10\+\s*years\b|\b15\+\s*years\b)"
 )
+# Substring on purpose: בכירה / הבכיר.
+# Drop only these negations, then scan what is left.
+_NEGATED_SENIOR = re.compile(r"ולא בכיר|לא בכיר|not a senior")
+_HE_SENIOR = ("בכיר", "ראש צוות")
 _JOB_SIGNALS = (
     "job posting",
     "we are hiring",
@@ -34,6 +38,11 @@ _ROLE_TITLES = (
     "scientist",
     "intern",
     "associate",
+    "מפתח",
+    "דאטה",
+    "אנליסט",
+    "ג'וניור",
+    "ג׳וניור",
 )
 
 
@@ -52,7 +61,11 @@ def _normalize(text: str) -> str:
 def senior_role_gate(text: str) -> GateDecision:
     """Return ``relevant=True`` only for junior/mid-style postings worth an LLM extract."""
     blob = _normalize(text)
-    senior_hits = tuple(m.group(0).lower() for m in _SENIOR_RE.finditer(blob))
+    senior_blob = _NEGATED_SENIOR.sub(" ", blob)
+    senior_hits = tuple(m.group(0).lower() for m in _SENIOR_RE.finditer(senior_blob))
+    senior_hits = tuple(
+        dict.fromkeys((*senior_hits, *(cue for cue in _HE_SENIOR if cue in senior_blob)))
+    )
     if senior_hits:
         return GateDecision(
             relevant=False,

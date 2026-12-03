@@ -46,3 +46,28 @@ def test_newsletter_scrape_blocked() -> None:
 def test_mid_developer_without_senior_word_passes() -> None:
     text = "Mid-level developer role. Requirements: Python. Tech stack: FastAPI"
     assert senior_role_gate(text).relevant is True
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "לא בכיר. מפתח פייתון. We are hiring.",
+        "ולא בכיר. ג'וניור מפתח.",
+        "This is not a senior role. Junior developer. We are hiring.",
+    ],
+)
+def test_negated_senior_passes(text: str) -> None:
+    assert senior_role_gate(text).relevant is True
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "This is not a senior role. We are hiring. You will report to a senior engineer.",
+        "לא בכיר. מפתח פייתון. בהמשך: מפתח בכיר.",
+    ],
+)
+def test_senior_later_in_body_still_blocks(text: str) -> None:
+    decision = senior_role_gate(text)
+    assert decision.relevant is False
+    assert decision.family_id == SENIOR_FAMILY
