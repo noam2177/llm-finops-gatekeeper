@@ -1,4 +1,8 @@
-"""FinOps ROI: what the gatekeeper actually spent versus sending every document to the cloud."""
+"""FinOps ROI: what the gatekeeper spent versus sending every document to the cloud.
+
+Unit prices are the fixture constants, not an invoice. Cost per valid
+output divides that spend by the local and cloud successes.
+"""
 
 from __future__ import annotations
 
@@ -71,6 +75,7 @@ class CostSummary:
     baseline_per_10k_usd: float
     actual_per_10k_usd: float
     saved_per_10k_usd: float
+    cost_per_valid_output_usd: float
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -113,24 +118,30 @@ class CostLedger:
         def per_10k(total: float) -> float:
             return round(total / n * PROJECTION_DOCS, 2) if n else 0.0
 
+        solved_local = self._count("local")
+        solved_cloud = self._count("cloud")
+        actual_usd = round(actual, 6)
+        valid_outputs = solved_local + solved_cloud
+        per_valid = round(actual_usd / valid_outputs, 6) if valid_outputs else 0.0
         return CostSummary(
             documents=n,
             blocked_at_gate=self._count("blocked"),
-            solved_local=self._count("local"),
-            solved_cloud=self._count("cloud"),
+            solved_local=solved_local,
+            solved_cloud=solved_cloud,
             abstained=self._count("abstain"),
             baseline_cloud_calls=n,
             actual_cloud_calls=cloud_calls,
             actual_local_calls=sum(r.local_calls for r in self.records),
             gate_tokens_spent=sum(r.tokens for r in self.records if r.outcome == "blocked"),
             baseline_usd=round(baseline, 6),
-            actual_usd=round(actual, 6),
+            actual_usd=actual_usd,
             saved_usd=round(baseline - actual, 6),
             cloud_calls_saved_pct=round((1 - cloud_calls / n) * 100, 1) if n else 0.0,
             cost_saved_pct=round((1 - actual / baseline) * 100, 1) if baseline else 0.0,
             baseline_per_10k_usd=per_10k(baseline),
             actual_per_10k_usd=per_10k(actual),
             saved_per_10k_usd=per_10k(baseline - actual),
+            cost_per_valid_output_usd=per_valid,
         )
 
     def _count(self, outcome: str) -> int:
@@ -150,6 +161,7 @@ def render_finops_table(summary: CostSummary, pricing: PricingModel) -> str:
         ("**Total % cloud calls saved**", f"**{summary.cloud_calls_saved_pct:.1f}%**"),
         ("Cost: naive baseline", f"${summary.baseline_usd:,.4f}"),
         ("Cost: gatekeeper", f"${summary.actual_usd:,.4f}"),
+        ("Cost per valid output [model]", f"${summary.cost_per_valid_output_usd:,.4f}"),
         ("Cost reduction", f"{summary.cost_saved_pct:.1f}%"),
         ("Projected cost per 10,000 docs: baseline", f"${summary.baseline_per_10k_usd:,.2f}"),
         ("Projected cost per 10,000 docs: gatekeeper", f"${summary.actual_per_10k_usd:,.2f}"),

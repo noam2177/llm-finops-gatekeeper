@@ -28,6 +28,8 @@ Requirements:
         "Staff Engineer platform team",
         "Principal AI Architect",
         "10+ years in production ML",
+        "Head of Data",
+        "VP of Engineering",
     ],
 )
 def test_senior_cues_blocked(snippet: str) -> None:
@@ -41,6 +43,22 @@ def test_newsletter_scrape_blocked() -> None:
     decision = senior_role_gate("Weekly digest — unsubscribe here")
     assert decision.relevant is False
     assert decision.family_id == NOISE_FAMILY
+
+
+def test_seniority_label_does_not_match_senior() -> None:
+    decision = senior_role_gate("Seniority: junior\nwe are hiring")
+    assert decision.relevant is True
+    assert decision.family_id == ELIGIBLE_FAMILY
+    assert "senior" not in decision.matched
+
+
+def test_hebrew_senior_developer_without_negation_blocks() -> None:
+    text = "מפתח בכיר"
+    decision = senior_role_gate(text)
+    assert "לא בכיר" not in text
+    assert decision.relevant is False
+    assert decision.family_id == SENIOR_FAMILY
+    assert decision.reason == "senior_role_cues"
 
 
 def test_mid_developer_without_senior_word_passes() -> None:

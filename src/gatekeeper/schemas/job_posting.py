@@ -1,7 +1,13 @@
-"""Strict JSON contract for scraped job postings."""
+"""Contract for one eligible job posting.
+
+Validators strip emphasis marks and list markers, and map a closed set of
+seniority spellings onto the enum. They do not fill an empty list, and
+they do not turn ``senior`` into a junior level.
+"""
 
 from __future__ import annotations
 
+import re
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -11,12 +17,30 @@ _TRUE = frozenset({"true", "1", "yes", "y"})
 _FALSE = frozenset({"false", "0", "no", "n"})
 
 
+_EMPHASIS = str.maketrans("", "", "*`")
+_ITEM_PREFIX = re.compile(r"^(?:[-•]|\d{1,2}[.)])\s+")
+_LEVEL_ALIASES = {
+    "mid-level": "mid",
+    "mid level": "mid",
+    "jr": "junior",
+    "jr.": "junior",
+    "entry-level": "junior",
+    "entry level": "junior",
+}
+
+
+def _drop_emphasis(value: str) -> str:
+    # Underscore stays. Removing it would rewrite scikit_learn.
+    return value.translate(_EMPHASIS)
+
+
 def _clean_items(values: list[Any]) -> list[str]:
     cleaned: list[str] = []
     for item in values:
         if item is None:
             continue
-        text = str(item).strip()
+        text = _drop_emphasis(str(item)).strip()
+        text = _ITEM_PREFIX.sub("", text, count=1).strip()
         if text:
             cleaned.append(text)
     return cleaned
@@ -46,14 +70,16 @@ class JobPostingSchema(BaseModel):
     def _strip_title(cls, value: Any) -> Any:
         if value is None:
             return value
-        return str(value).strip()
+        return _drop_emphasis(str(value)).strip()
 
     @field_validator("seniority_level", mode="before")
     @classmethod
     def _normalize_level(cls, value: Any) -> Any:
+        """Map a few spellings onto the enum. ``senior`` is left to fail."""
         if value is None:
             return value
-        return str(value).strip().casefold()
+        level = _drop_emphasis(str(value)).strip().casefold()
+        return _LEVEL_ALIASES.get(level, level)
 
     @field_validator("tech_stack", "requirements", mode="before")
     @classmethod

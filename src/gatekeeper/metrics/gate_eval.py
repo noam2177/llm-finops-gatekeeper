@@ -1,8 +1,8 @@
-"""Score the CPU gate and a word model on hand-labeled posts.
+"""Score the CPU gate on the hand-labeled posts.
 
-The word model is TF-IDF (1–2 grams) plus logistic regression, fit on the train
-split only. ponytail: a few dozen hand-written rows; add labels before a
-different model, not embeddings.
+The number to defend is how many of the 16 test rows the gate gets right.
+The three known misses stay until there are more labels. This score has
+no second model.
 """
 
 from __future__ import annotations
@@ -10,9 +10,6 @@ from __future__ import annotations
 import csv
 from dataclasses import dataclass
 from pathlib import Path
-
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.linear_model import LogisticRegression
 
 from gatekeeper.gates.senior_role_gate import NOISE_FAMILY, SENIOR_FAMILY, senior_role_gate
 
@@ -58,7 +55,6 @@ class ArmScore:
 @dataclass(frozen=True, slots=True)
 class EvalReport:
     gate: ArmScore
-    words: ArmScore
 
     @property
     def test_rows(self) -> int:
@@ -96,21 +92,6 @@ def gate_label(text: str) -> str:
     raise ValueError(f"unknown gate family: {decision.family_id}")
 
 
-def word_labels(posts: list[Post]) -> dict[str, str]:
-    """Predict test ids. Train rows are the only ones the vectorizer sees."""
-    train = [post for post in posts if post.split == "train"]
-    test = [post for post in posts if post.split == "test"]
-    if not train or not test:
-        raise ValueError("need both train and test rows")
-    # Default token pattern drops a one-character digit, so «8 שנים» loses the 8.
-    vectorizer = TfidfVectorizer(ngram_range=(1, 2), token_pattern=r"(?u)\b[\w']+\b")
-    model = LogisticRegression(max_iter=1000, random_state=0)
-    train_x = vectorizer.fit_transform([post.text for post in train])
-    model.fit(train_x, [post.label for post in train])
-    predicted = model.predict(vectorizer.transform([post.text for post in test]))
-    return {post.id: str(label) for post, label in zip(test, predicted, strict=True)}
-
-
 def _arm(name: str, test: list[Post], predicted: dict[str, str]) -> ArmScore:
     misses: list[tuple[str, str, str]] = []
     correct = 0
@@ -140,10 +121,7 @@ def evaluate(posts: list[Post]) -> EvalReport:
     if not test:
         raise ValueError("no test rows")
     gate = {post.id: gate_label(post.text) for post in test}
-    return EvalReport(
-        gate=_arm("gate", test, gate),
-        words=_arm("words", test, word_labels(posts)),
-    )
+    return EvalReport(gate=_arm("gate", test, gate))
 
 
 def _ratio(value: float | None) -> str:
@@ -167,21 +145,10 @@ def _miss_lines(score: ArmScore) -> list[str]:
 
 
 def render_report(report: EvalReport) -> str:
-    if report.words.correct > report.gate.correct:
-        verdict = "words beats the gate on this test."
-    elif report.words.correct < report.gate.correct:
-        verdict = "words does not beat the gate on this test."
-    else:
-        verdict = "words ties the gate on this test."
     lines = [
         f"test rows: {report.test_rows}",
         _arm_line(report.gate),
-        _arm_line(report.words),
         "",
         *_miss_lines(report.gate),
-        "",
-        *_miss_lines(report.words),
-        "",
-        verdict,
     ]
     return "\n".join(lines) + "\n"

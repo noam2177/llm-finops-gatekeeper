@@ -174,7 +174,7 @@ def _parser() -> argparse.ArgumentParser:
     extract.add_argument("--file", required=True)
     extract.add_argument("--explain", action="store_true", help="print a step-by-step trace")
 
-    ev = sub.add_parser("eval", help="score the CPU gate and a word model on labeled posts")
+    ev = sub.add_parser("eval", help="score the CPU gate on labeled posts")
     ev.add_argument("--posts", default="data/labeled_posts.csv")
     return parser
 

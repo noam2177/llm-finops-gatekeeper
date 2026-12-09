@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import json
 
+import pytest
+
 from gatekeeper.llm.base import LLMResponse, ProviderError
 from gatekeeper.pipeline import (
     ExtractionStatus,
@@ -52,6 +54,27 @@ async def test_local_ok_skips_cloud() -> None:
     assert result.status is ExtractionStatus.SUCCESS
     assert result.resolved_by is Tier.LOCAL
     assert (local.calls, cloud.calls) == (1, 0)
+
+
+@pytest.mark.parametrize("text", ["", "   \n\t  "])
+async def test_blank_text_blocked_as_noise_without_model(text: str) -> None:
+    pipeline = TieredPipeline(ExplodingProvider(), ExplodingProvider())
+    result = await pipeline.run("blank.txt", text)
+    assert result.status is ExtractionStatus.BLOCKED
+    assert result.gate is not None
+    assert result.gate.family_id == "scraped_noise"
+    assert result.reason == "gate_blocked:no_job_posting_anchors"
+    assert (result.local_calls, result.cloud_calls) == (0, 0)
+
+
+async def test_local_network_error_succeeds_on_cloud() -> None:
+    local = ScriptedProvider("local", ProviderError("network", "local"))
+    cloud = ScriptedProvider("cloud", GOOD)
+    result = await TieredPipeline(local, cloud).run("a.txt", RELEVANT)
+    assert result.status is ExtractionStatus.SUCCESS
+    assert result.resolved_by is Tier.CLOUD
+    assert result.reason == "cloud_ok"
+    assert (local.calls, cloud.calls) == (1, 1)
 
 
 async def test_gate_blocks_senior_without_llm() -> None:
