@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gatekeeper v2 — סינון קורות חיים</title>
+  <style>
+    :root { --bg:#f4f1ea; --ink:#1d2430; --muted:#5c6570; --card:#fff; --line:#ddd6c8;
+      --ok:#0f7a45; --okb:#e5f4ec; --wait:#9a5b00; --waitb:#fff1df; --bad:#b42318; --badb:#fdecec; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 15px/1.45 "Segoe UI", Arial, sans-serif; background: var(--bg); color: var(--ink); }
+    header, main { max-width: 1100px; margin: 0 auto; padding: 16px 18px; }
+    h1 { margin: 0 0 6px; font-size: 26px; }
+    h2 { margin: 0 0 8px; font-size: 18px; }
+    p, .muted { color: var(--muted); margin: 0 0 10px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 16px; }
+    button, select, input { font: inherit; }
+    button { border: 0; border-radius: 10px; padding: 8px 12px; background: #1d2430; color: #fff; cursor: pointer; }
+    button.ghost { background: #fff; color: #1d2430; border: 1px solid var(--line); }
+    button.on { outline: 2px solid #3d5a80; }
+    .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+    .kpi { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+    .kpi b { display: block; font-size: 20px; }
+    .tag { display: inline-block; border-radius: 999px; padding: 2px 8px; font-size: 12px; font-weight: 700; margin: 2px; }
+    .ok { background: var(--okb); color: var(--ok); }
+    .wait { background: var(--waitb); color: var(--wait); }
+    .bad { background: var(--badb); color: var(--bad); }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: right; padding: 6px 8px; border-top: 1px solid var(--line); font-size: 14px; }
+    .skill { margin: 0 0 8px; }
+    .quote { color: var(--muted); font-size: 13px; }
+    @media (max-width: 800px) { .cols { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Gatekeeper v2</h1>
+    <p>חמישה תיקי מועמד סינתטיים. Baseline שולח כל עמוד כתמונה. Routed שולח טקסט כשאפשר, ומעביר כל טענה דרך שערי ראיה.</p>
+  </header>
+  <main>
+    <section class="card">
+      <h2>תיק ומשרה</h2>
+      <div class="row" id="packets"></div>
+      <label>תיאור משרה <select id="jd"></select></label>
+    </section>
+    <section class="cols" style="margin-top:12px">
+      <article class="card" id="baseline"></article>
+      <article class="card" id="routed"></article>
+    </section>
+    <section class="card" style="margin-top:12px">
+      <h2>כישורים אחרי השער</h2>
+      <div id="skills"></div>
+      <h2>שנות ניסיון</h2>
+      <p id="years"></p>
+      <div class="row">
+        <button type="button" id="plant">שתול טענה שקרית</button>
+        <span class="muted">שתילה מכוונת: Kubernetes עם ציטוט שלא קיים בתיק.</span>
+      </div>
+      <div id="planted"></div>
+    </section>
+    <section class="card" style="margin-top:12px">
+      <h2>סיכום לחמשת התיקים</h2>
+      <label>להכפיל ל־ <select id="scale"><option>100</option><option selected>1000</option><option>5000</option></select> מועמדים</label>
+      <table id="summary"></table>
+      <p class="muted">במסמך סרוק אין חיסכון. המספרים הם מההקלטה, לא מדידה חיה.</p>
+    </section>
+    <section class="card" style="margin-top:12px">
+      <h2>העלאת PDF</h2>
+      <p>מראה ניתוב בלבד. הקובץ לא נשלח למודל ולא נשמר.</p>
+      <div class="row">
+        <input id="file" type="file" accept="application/pdf" />
+        <label><input id="mask" type="checkbox" /> הסתר מייל וטלפון</label>
+      </div>
+      <div id="preview"></div>
+    </section>
+  </main>
+  <script>
+    const packetsEl = document.getElementById("packets");
+    const jdEl = document.getElementById("jd");
+    let replay = null;
+    let current = "clean";
+
+    function el(tag, text, cls) {
+      const node = document.createElement(tag);
+      if (text) node.textContent = text;
+      if (cls) node.className = cls;
+      return node;
+    }
+    function money(n) { return "$" + Number(n || 0).toFixed(4); }
+    function matchOf(run, jd) {
+      const names = (status) => new Set((run.skills || []).filter((s) => s.status === status).map((s) => s.name.toLowerCase()));
+      const verified = names("verified");
+      const unverified = names("unverified");
+      const found = jd.skills.filter((s) => verified.has(s.toLowerCase()));
+      const toCheck = jd.skills.filter((s) => unverified.has(s.toLowerCase()) && !found.includes(s));
+      return {
+        found, to_check: toCheck,
+        missing: jd.skills.filter((s) => !found.includes(s) && !toCheck.includes(s)),
+        enough_years: (run.years || 0) >= jd.min_years,
+      };
+    }
+    function fillRun(node, title, run) {
+      node.replaceChildren(el("h2", title));
+      const kpi = el("div", "", "kpi");
+      [["זמן", (run.usage.seconds || 0) + " שנ׳"], ["טוקנים", String((run.usage.prompt_tokens || 0) + (run.usage.completion_tokens || 0))], ["עלות", money(run.usage.cost_usd)]].forEach(([k, v]) => {
+        const box = el("div"); box.append(el("span", k, "muted"), el("b", v)); kpi.append(box);
+      });
+      node.append(kpi);
+      (run.pages || []).forEach((page) => {
+        node.append(el("span", "עמ׳ " + page.number + " · " + page.route + " · " + page.reason, "tag"));
+      });
+      const jd = replay.jds[jdEl.value];
+      const match = matchOf(run, jd);
+      node.append(el("p", "נמצא: " + (match.found.join(", ") || "—")));
+      node.append(el("p", "לבדיקה: " + (match.to_check.join(", ") || "—")));
+      node.append(el("p", "חסר: " + (match.missing.join(", ") || "—")));
+      node.append(el("p", match.enough_years ? "שנות ניסיון מספיקות" : "שנות ניסיון לא מספיקות"));
+    }
+    function fillSkills(run) {
+      const box = document.getElementById("skills");
+      box.replaceChildren();
+      (run.skills || []).forEach((skill) => {
+        const row = el("div", "", "skill");
+        const cls = skill.status === "verified" ? "ok" : skill.status === "unverified" ? "wait" : "bad";
+        const label = skill.status === "verified" ? "מאומת" : skill.status === "unverified" ? "לבדיקת אדם" : "חסום";
+        row.append(el("span", skill.name + " · " + label, "tag " + cls));
+        row.append(el("div", skill.quote || "", "quote"));
+        box.append(row);
+      });
+      const years = document.getElementById("years");
+      years.textContent = "המודל טען " + (run.claimed_years ?? "—") + ". מהתאריכים יוצא " + run.years + (run.years_corrected ? ". הפער סומן." : ".");
+    }
+    function fillSummary() {
+      const table = document.getElementById("summary");
+      const scale = Number(document.getElementById("scale").value);
+      table.replaceChildren();
+      const head = document.createElement("tr");
+      ["תיק", "Baseline $", "Routed $", "חיסכון", "חסומים"].forEach((h) => head.append(el("th", h)));
+      table.append(head);
+      let base = 0, routed = 0, blocked = 0;
+      Object.entries(replay.packets).forEach(([name, packet]) => {
+        const b = packet.baseline.usage.cost_usd || 0;
+        const r = packet.routed.usage.cost_usd || 0;
+        const n = (packet.routed.skills || []).filter((s) => s.status === "blocked").length;
+        base += b; routed += r; blocked += n;
+        const tr = document.createElement("tr");
+        [name, money(b), money(r), money(b - r), String(n)].forEach((v) => tr.append(el("td", v)));
+        table.append(tr);
+      });
+      const foot = document.createElement("tr");
+      ["×" + scale, money(base * scale), money(routed * scale), money((base - routed) * scale), String(blocked)].forEach((v) => foot.append(el("td", v)));
+      table.append(foot);
+    }
+    function show() {
+      const packet = replay.packets[current];
+      fillRun(document.getElementById("baseline"), "Baseline · כל העמודים כתמונה", packet.baseline);
+      fillRun(document.getElementById("routed"), "Routed · ניתוב ושערים", packet.routed);
+      fillSkills(packet.routed);
+      document.getElementById("planted").replaceChildren();
+      [...packetsEl.children].forEach((btn) => btn.classList.toggle("on", btn.dataset.name === current));
+    }
+    async function boot() {
+      replay = await (await fetch("/api/replay")).json();
+      Object.keys(replay.packets).forEach((name) => {
+        const btn = el("button", name, "ghost");
+        btn.type = "button"; btn.dataset.name = name;
+        btn.addEventListener("click", () => { current = name; show(); });
+        packetsEl.append(btn);
+      });
+      Object.entries(replay.jds).forEach(([id, jd]) => {
+        const opt = document.createElement("option");
+        opt.value = id; opt.textContent = jd.title; jdEl.append(opt);
+      });
+      jdEl.addEventListener("change", show);
+      document.getElementById("scale").addEventListener("change", fillSummary);
+      document.getElementById("plant").addEventListener("click", async () => {
+        const result = await (await fetch("/api/plant/" + current, { method: "POST" })).json();
+        const planted = (result.skills || []).filter((s) => s.name === "Kubernetes");
+        const box = document.getElementById("planted");
+        box.replaceChildren();
+        planted.forEach((skill) => box.append(el("p", skill.name + " · " + skill.status + " · " + skill.quote)));
+      });
+      document.getElementById("file").addEventListener("change", async (event) => {
+        const file = event.target.files[0];
+        if (!file) return;
+        const mask = document.getElementById("mask").checked ? "?mask=1" : "";
+        const response = await fetch("/api/preview" + mask, { method: "POST", body: file });
+        const box = document.getElementById("preview");
+        box.replaceChildren();
+        if (!response.ok) { box.append(el("p", "הקובץ נדחה (" + response.status + ")")); return; }
+        const data = await response.json();
+        data.pages.forEach((page) => box.append(el("p", "עמ׳ " + page.number + " · " + page.route + " · " + page.reason)));
+      });
+      show();
+      fillSummary();
+    }
+    boot();
+  </script>
+</body>
+</html>
