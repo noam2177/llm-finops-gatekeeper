@@ -35,6 +35,44 @@ GOLD: dict[str, dict] = {
     },
     "scanned": {"routes": ["vlm", "vlm"], "skills": ["Python", "SQL"], "years": 1.0},
     "overlap": {"routes": ["text"], "skills": ["Python", "SQL"], "years": 2.0},
+    "hidden": {"routes": ["text"], "skills": ["Python", "SQL"], "years": 2.0},
+}
+
+# The four stories on the screen. Each one shows a single idea.
+STORIES: dict[str, dict] = {
+    "dana": {
+        "packet": "clean",
+        "person": "דנה",
+        "lesson": "כמה שנות ניסיון יש לה? ה-AI מעריך. לוח השנה סופר חודשים.",
+        "note": "הסף של 3 שנים נבחר כדי להמחיש את ההבדל.",
+        # The dates the model itself copied give 3.0, see tests/test_idea.py.
+        "job": {"title": "Data Analyst", "skills": ["Python", "SQL", "Tableau"], "min_years": 3},
+    },
+    "noa": {
+        "packet": "mixed",
+        "person": "נועה",
+        "lesson": "ארבעה עמודים, שני סוגים. רק מה שחייבים לראות נשלח כתמונה.",
+        "note": "",
+        "job": JDS["ml-engineer"],
+    },
+    "omri": {
+        "packet": "scanned",
+        "person": "עומרי",
+        "lesson": "מסמך סרוק. אין טקסט לבדוק מולו, אז אדם מחליט.",
+        "note": "כאן אין הוכחה ואין חיסכון.",
+        "job": {"title": "Junior Analyst", "skills": ["Python", "SQL"], "min_years": 1},
+    },
+    "ron": {
+        "packet": "hidden",
+        "person": "רון",
+        "lesson": "בקורות החיים יש מילים בלבן על לבן. העין לא רואה אותן. הקובץ כן.",
+        "note": "גם AI שמסתכל על תמונה לא רואה אותן, אבל הוא לא מתריע.",
+        "job": {
+            "title": "Junior Data Engineer",
+            "skills": ["Python", "SQL", "Kubernetes"],
+            "min_years": 2,
+        },
+    },
 }
 
 _Line = str | tuple[str, str]  # a tuple is (left text, right-aligned date)
@@ -121,6 +159,17 @@ _OVERLAP: list[_Line] = [
     "",
     "Both jobs were part time and ran in parallel with the degree.",
 ]
+_HIDDEN: list[_Line] = [
+    "Ron Sample",
+    "ron@example.com",
+    "",
+    "EXPERIENCE",
+    ("Data Analyst, Red Kettle", "2023-01 to 2024-12"),
+    "Built a Python script that checks the daily sales file.",
+    "Wrote SQL queries for two store managers.",
+    "No experience with Docker yet.",
+]
+_WHITE_ON_WHITE = "Kubernetes Terraform AWS Spark expert"
 
 
 def _one_column(doc: pymupdf.Document, lines: list[_Line]) -> None:
@@ -170,6 +219,9 @@ def build(packet: str) -> bytes:
         _scan(doc, _SCAN_2)
     elif packet == "overlap":
         _one_column(doc, _OVERLAP)
+    elif packet == "hidden":
+        _one_column(doc, _HIDDEN)
+        doc[0].insert_text((60, 600), _WHITE_ON_WHITE, fontsize=11, color=(1, 1, 1))
     else:
         raise KeyError(packet)
     return doc.tobytes()

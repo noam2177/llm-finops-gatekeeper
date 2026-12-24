@@ -3,199 +3,287 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Gatekeeper v2 — סינון קורות חיים</title>
+  <title>כל טענה צריכה קבלה</title>
   <style>
-    :root { --bg:#f4f1ea; --ink:#1d2430; --muted:#5c6570; --card:#fff; --line:#ddd6c8;
-      --ok:#0f7a45; --okb:#e5f4ec; --wait:#9a5b00; --waitb:#fff1df; --bad:#b42318; --badb:#fdecec; }
+    :root { --paper:#f6f2e9; --card:#fffdf8; --ink:#22262e; --soft:#5d6470; --line:#ddd5c4;
+      --ok:#1d6b47; --okb:#dff0e6; --ask:#8a5300; --askb:#fdeccd; --none:#565c66; --noneb:#e8e6e0; }
     * { box-sizing: border-box; }
-    body { margin: 0; font: 15px/1.45 "Segoe UI", Arial, sans-serif; background: var(--bg); color: var(--ink); }
-    header, main { max-width: 1100px; margin: 0 auto; padding: 16px 18px; }
-    h1 { margin: 0 0 6px; font-size: 26px; }
-    h2 { margin: 0 0 8px; font-size: 18px; }
-    p, .muted { color: var(--muted); margin: 0 0 10px; }
-    .row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 16px; }
-    button, select, input { font: inherit; }
-    button { border: 0; border-radius: 10px; padding: 8px 12px; background: #1d2430; color: #fff; cursor: pointer; }
-    button.ghost { background: #fff; color: #1d2430; border: 1px solid var(--line); }
-    button.on { outline: 2px solid #3d5a80; }
-    .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
-    .kpi { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
-    .kpi b { display: block; font-size: 20px; }
-    .tag { display: inline-block; border-radius: 999px; padding: 2px 8px; font-size: 12px; font-weight: 700; margin: 2px; }
-    .ok { background: var(--okb); color: var(--ok); }
-    .wait { background: var(--waitb); color: var(--wait); }
-    .bad { background: var(--badb); color: var(--bad); }
-    table { width: 100%; border-collapse: collapse; }
-    th, td { text-align: right; padding: 6px 8px; border-top: 1px solid var(--line); font-size: 14px; }
-    .skill { margin: 0 0 8px; }
-    .quote { color: var(--muted); font-size: 13px; }
-    @media (max-width: 800px) { .cols { grid-template-columns: 1fr; } }
+    [hidden] { display: none !important; }
+    body { margin: 0; font: 16px/1.55 "Segoe UI", Arial, sans-serif; background: var(--paper); color: var(--ink); }
+    main { max-width: 760px; margin: 0 auto; padding: 32px 16px 56px; }
+    h1 { margin: 0; font-size: clamp(30px, 7vw, 44px); line-height: 1.15; }
+    h2 { margin: 36px 0 10px; font-size: 20px; }
+    p { margin: 8px 0; }
+    .lead { font-size: 18px; color: var(--soft); max-width: 54ch; }
+    .soft { color: var(--soft); font-size: 14px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+    button { font: inherit; border: 1px solid var(--line); border-radius: 999px; padding: 9px 18px; background: var(--card); color: var(--ink); cursor: pointer; }
+    button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+    button.go { background: var(--ok); color: #fff; border-color: var(--ok); font-weight: 700; }
+    button:disabled { opacity: .6; cursor: wait; }
+    :focus-visible { outline: 3px solid #4a78b5; outline-offset: 2px; }
+    label { display: block; margin: 14px 0 4px; font-weight: 600; }
+    input[type=file], textarea { width: 100%; font: inherit; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+    textarea { min-height: 96px; resize: vertical; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .verdict { border-radius: 16px; padding: 16px; border: 1px solid var(--line); background: var(--card); }
+    .verdict strong { display: block; font-size: clamp(19px, 5vw, 26px); line-height: 1.25; margin-top: 4px; }
+    .match { background: var(--okb); color: var(--ok); }
+    .person { background: var(--askb); color: var(--ask); }
+    .gap, .none { background: var(--noneb); color: var(--none); }
+    .alert { background: var(--askb); color: var(--ask); border-radius: 12px; padding: 12px 16px; margin-top: 12px; overflow-wrap: anywhere; }
+    svg { display: block; width: 100%; max-width: 520px; margin: 0 auto; }
+    svg text { font: 600 13px "Segoe UI", Arial, sans-serif; fill: var(--ink); text-anchor: middle; }
+    svg .cap { font-size: 14px; font-weight: 700; }
+    .slip { background: var(--card); border: 1px solid var(--line); border-top: 3px dashed var(--line); padding: 12px 16px; margin-bottom: 10px; }
+    .slip header { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; justify-content: space-between; }
+    .slip b { font-size: 17px; }
+    .chip { border-radius: 999px; padding: 2px 12px; font-size: 14px; font-weight: 700; }
+    .proven { background: var(--okb); color: var(--ok); }
+    .missing { background: var(--noneb); color: var(--none); }
+    .quote { margin: 8px 0 0; font: 14px/1.5 Consolas, monospace; overflow-wrap: anywhere; }
+    details { margin-top: 32px; border-top: 1px solid var(--line); padding-top: 14px; }
+    summary { cursor: pointer; font-weight: 700; }
+    .wide { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+    th, td { text-align: right; padding: 7px 6px; border-bottom: 1px solid var(--line); font-size: 14px; vertical-align: top; }
   </style>
 </head>
 <body>
-  <header>
-    <h1>Gatekeeper v2</h1>
-    <p>חמישה תיקי מועמד סינתטיים. Baseline שולח כל עמוד כתמונה. Routed שולח טקסט כשאפשר, ומעביר כל טענה דרך שערי ראיה.</p>
-  </header>
   <main>
-    <section class="card">
-      <h2>תיק ומשרה</h2>
-      <div class="row" id="packets"></div>
-      <label>תיאור משרה <select id="jd"></select></label>
+    <h1>כל טענה צריכה קבלה</h1>
+    <p class="lead">AI קורא קורות חיים ואומר מה המועמד יודע. כאן כל טענה צריכה להראות איפה זה כתוב. מה שאי אפשר לבדוק עובר לאדם.</p>
+    <div class="row">
+      <button type="button" id="tabSample" aria-pressed="true">דוגמה</button>
+      <button type="button" id="tabMine" aria-pressed="false">מועמד ומשרה שלי</button>
+    </div>
+
+    <section id="sample">
+      <div class="row" id="people"></div>
+      <p id="lesson"></p>
+      <p class="soft" id="note"></p>
     </section>
-    <section class="cols" style="margin-top:12px">
-      <article class="card" id="baseline"></article>
-      <article class="card" id="routed"></article>
-    </section>
-    <section class="card" style="margin-top:12px">
-      <h2>כישורים אחרי השער</h2>
-      <div id="skills"></div>
-      <h2>שנות ניסיון</h2>
-      <p id="years"></p>
-      <div class="row">
-        <button type="button" id="plant">שתול טענה שקרית</button>
-        <span class="muted">שתילה מכוונת: Kubernetes עם ציטוט שלא קיים בתיק.</span>
+
+    <form id="mine" hidden>
+      <label for="candidate">קורות חיים (PDF, עד 5 עמודים)</label>
+      <input id="candidate" type="file" accept="application/pdf" required />
+      <label for="jobText">תיאור המשרה</label>
+      <textarea id="jobText" placeholder="להדביק כאן את המודעה"></textarea>
+      <label for="job">או קובץ של המשרה (PDF או טקסט)</label>
+      <input id="job" type="file" accept="application/pdf,text/plain" />
+      <p class="soft">הקובץ לא נשמר אצלנו. הוא נשלח ל-Z.AI לקריאה. מייל וטלפון שכתובים כטקסט מוסתרים, השם לא. עמוד סרוק לא נשלח.</p>
+      <div class="row"><button class="go" id="go">לבדוק</button></div>
+    </form>
+    <p id="status" role="status"></p>
+
+    <section id="result" hidden>
+      <p id="needs"></p>
+      <div class="two">
+        <div id="without"></div>
+        <div id="ours"></div>
       </div>
-      <div id="planted"></div>
-    </section>
-    <section class="card" style="margin-top:12px">
-      <h2>סיכום לחמשת התיקים</h2>
-      <label>להכפיל ל־ <select id="scale"><option>100</option><option selected>1000</option><option>5000</option></select> מועמדים</label>
-      <table id="summary"></table>
-      <p class="muted">במסמך סרוק אין חיסכון. המספרים הם מההקלטה, לא מדידה חיה.</p>
-    </section>
-    <section class="card" style="margin-top:12px">
-      <h2>העלאת PDF</h2>
-      <p>מראה ניתוב בלבד. הקובץ לא נשלח למודל ולא נשמר.</p>
-      <div class="row">
-        <input id="file" type="file" accept="application/pdf" />
-        <label><input id="mask" type="checkbox" /> הסתר מייל וטלפון</label>
-      </div>
-      <div id="preview"></div>
+      <div class="alert" id="hiddenWords" hidden></div>
+      <h2>איפה זה חופף</h2>
+      <div id="circles"></div>
+      <p id="toPerson"></p>
+      <h2>הקבלות</h2>
+      <div id="slips"></div>
+      <p class="soft">קבלה מוכיחה שזה כתוב במסמך. היא לא מוכיחה שזה נכון. המערכת לא פוסלת אף אחד.</p>
+      <details>
+        <summary>מתחת למכסה</summary>
+        <div class="wide"><table id="lid"></table></div>
+        <p id="saving"></p>
+        <p class="soft">בשני הצדדים אותה הנחיה ואותן דרישות. "בלי" שולח כל עמוד כתמונה ומקבל את התשובה כמו שהיא. "עם" שולח טקסט כשאפשר, ואז בודק ארבעה דברים בלי AI: ציטוט, לוח שנה, טקסט נסתר ומסלול זול. המודלים של טקסט ושל תמונה שונים.</p>
+        <p class="soft" id="source"></p>
+        <p><a href="https://github.com/noam2177/llm-finops-gatekeeper">הקוד ב-GitHub</a></p>
+      </details>
     </section>
   </main>
+
   <script>
-    const packetsEl = document.getElementById("packets");
-    const jdEl = document.getElementById("jd");
-    let replay = null;
-    let current = "clean";
+    const $ = (id) => document.getElementById(id);
+    const WITHOUT = { match: "עומד בדרישות", gap: "לא עומד בדרישות", none: "לא התקבלה תשובה" };
+    const OURS = { match: "לכל דרישה יש קבלה", person: "אדם צריך לבדוק", gap: "חסרה קבלה" };
+    const CHIP = { proven: "יש קבלה", person: "לבדיקת אדם", missing: "אין קבלה" };
+    const WHY = {
+      quote_found: "הציטוט נמצא בעמוד.",
+      no_quote: "ה-AI טען, אבל הציטוט לא נמצא בעמוד.",
+      not_claimed: "ה-AI לא מצא את זה במסמך.",
+      scan: "העמוד סרוק. אין טקסט לבדוק מולו.",
+      negated: "בשורה יש מילת שלילה, כמו ״לא״ או ״אין״.",
+      hidden: "המילה נמצאת בקובץ, אבל לא רואים אותה בעמוד.",
+      withheld: "יש עמוד סרוק שלא נשלח. אולי זה כתוב שם.",
+      no_answer: "ה-AI לא החזיר תשובה שאפשר לבדוק.",
+      dates: "ספירת חודשים לפי התאריכים. חודש חופף נספר פעם אחת.",
+    };
+    const ROUTE = { text: "טקסט", vlm: "תמונה", withheld: "לא נשלח" };
+    let stories = [], recorded = null, current = 0;
 
     function el(tag, text, cls) {
       const node = document.createElement(tag);
-      if (text) node.textContent = text;
+      if (text !== undefined) node.textContent = text;
       if (cls) node.className = cls;
       return node;
     }
-    function money(n) { return "$" + Number(n || 0).toFixed(4); }
-    function matchOf(run, jd) {
-      const names = (status) => new Set((run.skills || []).filter((s) => s.status === status).map((s) => s.name.toLowerCase()));
-      const verified = names("verified");
-      const unverified = names("unverified");
-      const found = jd.skills.filter((s) => verified.has(s.toLowerCase()));
-      const toCheck = jd.skills.filter((s) => unverified.has(s.toLowerCase()) && !found.includes(s));
-      return {
-        found, to_check: toCheck,
-        missing: jd.skills.filter((s) => !found.includes(s) && !toCheck.includes(s)),
-        enough_years: (run.years || 0) >= jd.min_years,
+    function svg(tag, attrs, text) {
+      const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+      Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, value));
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    // Isolate every item, or a number next to English jumps to the wrong side.
+    function list(items) { return items.map((item) => "\u2068" + item + "\u2069").join(", "); }
+
+    function verdict(node, who, text, kind) {
+      node.className = "verdict " + kind;
+      node.replaceChildren(el("span", who), el("strong", text));
+    }
+
+    function circles(groups) {
+      const label = "ה-AI אמר ואין קבלה: " + (groups.ai_only.join(", ") || "כלום") +
+        ". גם וגם: " + (groups.both.join(", ") || "כלום") +
+        ". יש קבלה וה-AI לא אמר: " + (groups.receipt_only.join(", ") || "כלום");
+      const box = svg("svg", { viewBox: "0 0 360 246", role: "img", "aria-label": label });
+      box.append(
+        svg("circle", { cx: 236, cy: 136, r: 106, fill: "#8b8f98", "fill-opacity": .22, stroke: "#565c66", "stroke-width": 2 }),
+        svg("circle", { cx: 124, cy: 136, r: 106, fill: "#1d6b47", "fill-opacity": .2, stroke: "#1d6b47", "stroke-width": 2 }),
+        svg("text", { x: 262, y: 18, class: "cap" }, "מה שה-AI אמר"),
+        svg("text", { x: 98, y: 18, class: "cap" }, "מה שיש לו קבלה"),
+      );
+      [[groups.ai_only, 286], [groups.both, 180], [groups.receipt_only, 74]].forEach(([items, x]) => {
+        const shown = items.length > 6 ? [...items.slice(0, 5), "ועוד " + (items.length - 5)] : items;
+        shown.forEach((item, i) => {
+          const y = 141 + (i - (shown.length - 1) / 2) * 24;
+          const short = item.length > 14 ? item.slice(0, 13) + "…" : item;
+          box.append(svg("text", { x, y }, short));
+        });
+      });
+      $("circles").replaceChildren(box);
+    }
+
+    function slip(row) {
+      const node = el("article", undefined, "slip");
+      const head = el("header");
+      head.append(el("b", row.label), el("span", CHIP[row.ours], "chip " + row.ours));
+      node.append(head);
+      if (row.kind === "years") {
+        const said = row.said_value === null ? "לא אמר" : "אמר " + row.said_value;
+        node.append(el("p", "ה-AI " + said + ". לפי התאריכים: " + row.our_value + "."));
+      } else {
+        node.append(el("p", row.said ? "בלי בדיקה: ה-AI אמר שכן." : "בלי בדיקה: ה-AI לא אמר."));
+      }
+      if (row.quote) {
+        const quote = el("p", "״" + row.quote + "״ · עמוד " + row.page, "quote");
+        quote.dir = "auto";
+        node.append(quote);
+      }
+      node.append(el("p", WHY[row.reason], "soft"));
+      return node;
+    }
+
+    function lid(data) {
+      const sides = [data.without, data.ours];
+      const model = (run) => {
+        if (!run.usage.prompt_tokens) return "לא נקרא";
+        return run.pages.some((page) => page.route === "vlm") ? data.models.vision : data.models.text;
       };
+      const rows = [
+        ["", "בלי", "עם"],
+        ["עמודים", ...sides.map((run) => run.pages.map((page) => page.number + ": " + ROUTE[page.route]).join(", "))],
+        ["מודל", ...sides.map(model)],
+        ["טוקנים", ...sides.map((run) => (run.usage.prompt_tokens + run.usage.completion_tokens).toLocaleString("en"))],
+        ["עלות", ...sides.map((run) => "$" + run.usage.cost_usd.toFixed(5))],
+        ["זמן", ...sides.map((run) => run.usage.seconds + " שניות")],
+      ];
+      $("lid").replaceChildren(...rows.map((cells, i) => {
+        const line = el("tr");
+        line.append(...cells.map((cell, j) => el(i && j ? "td" : "th", cell)));
+        return line;
+      }));
+      const saving = data.comparison.saving_pct;
+      $("saving").textContent = saving === null ? "כאן אין חיסכון: אף עמוד לא עבר במסלול הזול."
+        : saving >= 0 ? "המסלול שלנו עלה כאן " + saving + "% פחות. אלה שברי סנט. הערך הוא בבדיקה."
+        : "המסלול שלנו עלה כאן " + -saving + "% יותר.";
     }
-    function fillRun(node, title, run) {
-      node.replaceChildren(el("h2", title));
-      const kpi = el("div", "", "kpi");
-      [["זמן", (run.usage.seconds || 0) + " שנ׳"], ["טוקנים", String((run.usage.prompt_tokens || 0) + (run.usage.completion_tokens || 0))], ["עלות", money(run.usage.cost_usd)]].forEach(([k, v]) => {
-        const box = el("div"); box.append(el("span", k, "muted"), el("b", v)); kpi.append(box);
-      });
-      node.append(kpi);
-      (run.pages || []).forEach((page) => {
-        node.append(el("span", "עמ׳ " + page.number + " · " + page.route + " · " + page.reason, "tag"));
-      });
-      const jd = replay.jds[jdEl.value];
-      const match = matchOf(run, jd);
-      node.append(el("p", "נמצא: " + (match.found.join(", ") || "—")));
-      node.append(el("p", "לבדיקה: " + (match.to_check.join(", ") || "—")));
-      node.append(el("p", "חסר: " + (match.missing.join(", ") || "—")));
-      node.append(el("p", match.enough_years ? "שנות ניסיון מספיקות" : "שנות ניסיון לא מספיקות"));
+
+    function show(data) {
+      const result = data.comparison;
+      const needs = list(result.rows.map((row) => row.label));
+      $("needs").textContent = "המשרה: " + list([data.job.title || "בלי שם"]) + ". הדרישות: " + needs + ".";
+      verdict($("without"), "בלי בדיקה", WITHOUT[result.without], "verdict");
+      verdict($("ours"), "עם קבלות", OURS[result.ours], result.ours);
+      $("hiddenWords").hidden = !result.hidden.length;
+      $("hiddenWords").textContent = "בקובץ יש טקסט שלא רואים: ״" + result.hidden.join(" ") + "״. הוא לא נספר.";
+      circles(result.groups);
+      const person = result.groups.person;
+      $("toPerson").textContent = person.length ? "עובר לאדם: " + list(person) + "." : "";
+      $("slips").replaceChildren(...result.rows.map(slip));
+      lid(data);
+      $("result").hidden = false;
     }
-    function fillSkills(run) {
-      const box = document.getElementById("skills");
-      box.replaceChildren();
-      (run.skills || []).forEach((skill) => {
-        const row = el("div", "", "skill");
-        const cls = skill.status === "verified" ? "ok" : skill.status === "unverified" ? "wait" : "bad";
-        const label = skill.status === "verified" ? "מאומת" : skill.status === "unverified" ? "לבדיקת אדם" : "חסום";
-        row.append(el("span", skill.name + " · " + label, "tag " + cls));
-        row.append(el("div", skill.quote || "", "quote"));
-        box.append(row);
-      });
-      const years = document.getElementById("years");
-      years.textContent = "המודל טען " + (run.claimed_years ?? "—") + ". מהתאריכים יוצא " + run.years + (run.years_corrected ? ". הפער סומן." : ".");
+
+    function showStory(index) {
+      current = index;
+      const story = stories[index];
+      [...$("people").children].forEach((button, i) => button.setAttribute("aria-pressed", i === index));
+      $("lesson").textContent = story.lesson;
+      const { of, wrong_years: wrong } = story.tries;
+      const tries = of > 1 ? " הרצנו ״בלי״ " + of + " פעמים. מספר השנים היה שגוי ב-" + wrong + " מתוך " + of + "." : "";
+      const link = el("a", "לפתוח את קורות החיים");
+      link.href = "/api/packet/" + story.packet;
+      link.target = "_blank";
+      $("note").replaceChildren(story.note + tries + " ", link);
+      $("source").textContent = "דמות מומצאת. התשובות הוקלטו ב-" + recorded.recorded_at.slice(0, 10) + ", והבדיקות רצות על ההקלטה.";
+      show({ ...story, models: recorded.models });
     }
-    function fillSummary() {
-      const table = document.getElementById("summary");
-      const scale = Number(document.getElementById("scale").value);
-      table.replaceChildren();
-      const head = document.createElement("tr");
-      ["תיק", "Baseline $", "Routed $", "חיסכון", "חסומים"].forEach((h) => head.append(el("th", h)));
-      table.append(head);
-      let base = 0, routed = 0, blocked = 0;
-      Object.entries(replay.packets).forEach(([name, packet]) => {
-        const b = packet.baseline.usage.cost_usd || 0;
-        const r = packet.routed.usage.cost_usd || 0;
-        const n = (packet.routed.skills || []).filter((s) => s.status === "blocked").length;
-        base += b; routed += r; blocked += n;
-        const tr = document.createElement("tr");
-        [name, money(b), money(r), money(b - r), String(n)].forEach((v) => tr.append(el("td", v)));
-        table.append(tr);
-      });
-      const foot = document.createElement("tr");
-      ["×" + scale, money(base * scale), money(routed * scale), money((base - routed) * scale), String(blocked)].forEach((v) => foot.append(el("td", v)));
-      table.append(foot);
+
+    function tab(mine) {
+      $("tabMine").setAttribute("aria-pressed", mine);
+      $("tabSample").setAttribute("aria-pressed", !mine);
+      $("mine").hidden = !mine;
+      $("sample").hidden = mine;
+      $("status").textContent = "";
+      $("result").hidden = true;
+      if (!mine && stories.length) showStory(current);
     }
-    function show() {
-      const packet = replay.packets[current];
-      fillRun(document.getElementById("baseline"), "Baseline · כל העמודים כתמונה", packet.baseline);
-      fillRun(document.getElementById("routed"), "Routed · ניתוב ושערים", packet.routed);
-      fillSkills(packet.routed);
-      document.getElementById("planted").replaceChildren();
-      [...packetsEl.children].forEach((btn) => btn.classList.toggle("on", btn.dataset.name === current));
-    }
-    async function boot() {
-      replay = await (await fetch("/api/replay")).json();
-      Object.keys(replay.packets).forEach((name) => {
-        const btn = el("button", name, "ghost");
-        btn.type = "button"; btn.dataset.name = name;
-        btn.addEventListener("click", () => { current = name; show(); });
-        packetsEl.append(btn);
-      });
-      Object.entries(replay.jds).forEach(([id, jd]) => {
-        const opt = document.createElement("option");
-        opt.value = id; opt.textContent = jd.title; jdEl.append(opt);
-      });
-      jdEl.addEventListener("change", show);
-      document.getElementById("scale").addEventListener("change", fillSummary);
-      document.getElementById("plant").addEventListener("click", async () => {
-        const result = await (await fetch("/api/plant/" + current, { method: "POST" })).json();
-        const planted = (result.skills || []).filter((s) => s.name === "Kubernetes");
-        const box = document.getElementById("planted");
-        box.replaceChildren();
-        planted.forEach((skill) => box.append(el("p", skill.name + " · " + skill.status + " · " + skill.quote)));
-      });
-      document.getElementById("file").addEventListener("change", async (event) => {
-        const file = event.target.files[0];
-        if (!file) return;
-        const mask = document.getElementById("mask").checked ? "?mask=1" : "";
-        const response = await fetch("/api/preview" + mask, { method: "POST", body: file });
-        const box = document.getElementById("preview");
-        box.replaceChildren();
-        if (!response.ok) { box.append(el("p", "הקובץ נדחה (" + response.status + ")")); return; }
+
+    $("tabSample").addEventListener("click", () => tab(false));
+    $("tabMine").addEventListener("click", () => tab(true));
+    $("mine").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const body = new FormData();
+      body.append("candidate", $("candidate").files[0]);
+      if ($("job").files[0]) body.append("job", $("job").files[0]);
+      else body.append("job_text", $("jobText").value);
+      $("result").hidden = true;
+      $("go").disabled = $("tabSample").disabled = true;
+      $("status").textContent = "קורא את המסמכים ובודק…";
+      try {
+        const response = await fetch("/api/run", { method: "POST", body });
         const data = await response.json();
-        data.pages.forEach((page) => box.append(el("p", "עמ׳ " + page.number + " · " + page.route + " · " + page.reason)));
+        $("status").textContent = response.ok ? "" : data.detail;
+        if (response.ok) {
+          $("source").textContent = "הרצה חיה על הקובץ שהעלית.";
+          show(data);
+        }
+      } catch {
+        $("status").textContent = "אין חיבור לשרת. אפשר לנסות שוב.";
+      }
+      $("go").disabled = $("tabSample").disabled = false;
+    });
+
+    fetch("/api/samples").then((response) => response.json()).then((data) => {
+      recorded = data;
+      stories = data.stories;
+      stories.forEach((story, i) => {
+        const button = el("button", story.person);
+        button.type = "button";
+        button.addEventListener("click", () => showStory(i));
+        $("people").append(button);
       });
-      show();
-      fillSummary();
-    }
-    boot();
+      if ($("mine").hidden) showStory(0);
+    }).catch(() => { $("status").textContent = "הדוגמאות לא נטענו. אפשר לרענן."; });
   </script>
 </body>
 </html>

@@ -1,73 +1,114 @@
-"""Contract for the demo server. It never calls a model and never writes an upload to disk."""
+"""Demo server contract. The model is always faked here. Uploads stay in memory."""
 
 from __future__ import annotations
+
+import base64
+import json
 
 import pytest
 from fastapi.testclient import TestClient
 
 from gatekeeper import cv
 from gatekeeper.app import app
-from gatekeeper.cv_samples import GOLD, build
+from gatekeeper.cv_samples import STORIES, build
+from tests.test_cv import CLEAN_OK
 
 client = TestClient(app)
+JOB = "Junior Data Analyst\nPython, SQL and Kafka. At least 2 years."
+JOB_REPLY = {
+    "title": "Junior Data Analyst",
+    "skills": ["Python", "SQL", "Kafka"],
+    "min_years": 2,
+    "years_quote": "At least 2 years.",
+}
 
 
-@pytest.fixture(autouse=True)
-def _no_model(monkeypatch: pytest.MonkeyPatch) -> None:
-    def refuse(*_args: object, **_kwargs: object) -> None:
-        raise AssertionError("the public server must not call a model")
+@pytest.fixture
+def sent(monkeypatch: pytest.MonkeyPatch) -> list[list[dict]]:
+    calls: list[list[dict]] = []
 
-    monkeypatch.setattr(cv, "call_model", refuse)
+    def fake(kind: str, content: list[dict], system: str = cv.PROMPT) -> cv.Reply:
+        calls.append(content)
+        text = CLEAN_OK if system == cv.PROMPT else json.dumps(JOB_REPLY)
+        return cv.Reply(text=text, prompt_tokens=10, completion_tokens=4)
+
+    monkeypatch.setattr(cv, "call_model", fake)
+    return calls
 
 
-def test_home_page() -> None:
+def _upload(pdf: bytes, **data: str):
+    return client.post("/api/run", data=data, files={"candidate": ("cv.pdf", pdf)})
+
+
+def test_home_page_never_builds_html_from_data() -> None:
     response = client.get("/")
     assert response.status_code == 200
     assert "text/html" in response.headers["content-type"]
-
-
-def test_page_never_builds_html_from_data() -> None:
-    assert "innerHTML" not in client.get("/").text
-
-
-def test_replay_has_both_runs_for_every_packet() -> None:
-    replay = client.get("/api/replay").json()
-    assert replay["recorded_at"] and replay["models"]["text"] and replay["models"]["vision"]
-    assert set(replay["packets"]) == set(GOLD)
-    for name, packet in replay["packets"].items():
-        assert [p["route"] for p in packet["baseline"]["pages"]] == ["vlm"] * len(
-            GOLD[name]["routes"]
-        )
-        for run in (packet["baseline"], packet["routed"]):
-            assert run["usage"]["prompt_tokens"] > 0 and run["usage"]["seconds"] > 0
+    assert "innerHTML" not in response.text
 
 
 def test_sample_pdf_opens() -> None:
-    response = client.get("/api/packet/canva")
-    assert response.headers["content-type"] == "application/pdf"
-    assert response.content.startswith(b"%PDF")
+    assert client.get("/api/packet/clean").content.startswith(b"%PDF")
     assert client.get("/api/packet/nope").status_code == 404
 
 
-def test_upload_shows_the_route_without_a_model() -> None:
-    response = client.post("/api/preview", content=build("mixed"))
+def test_samples_need_no_model(monkeypatch: pytest.MonkeyPatch) -> None:
+    def refuse(*_args: object, **_kwargs: object) -> None:
+        raise AssertionError("samples are recorded")
+
+    monkeypatch.setattr(cv, "call_model", refuse)
+    body = client.get("/api/samples").json()
+    assert [story["id"] for story in body["stories"]] == list(STORIES)
+    assert all(story["comparison"]["rows"] for story in body["stories"])
+
+
+def test_upload_shows_a_requirement_the_candidate_lacks(sent: list) -> None:
+    response = _upload(build("clean"), job_text=JOB)
     assert response.status_code == 200
-    assert [page["route"] for page in response.json()["pages"]] == GOLD["mixed"]["routes"]
     assert response.headers["cache-control"] == "no-store"
+    rows = {row["label"]: row["ours"] for row in response.json()["comparison"]["rows"]}
+    assert rows["SQL"] == "proven" and rows["Kafka"] == "missing"
 
 
-def test_upload_with_mask_hides_contact_details() -> None:
-    assert "dana@example.com" in client.post("/api/preview", content=build("clean")).text
-    assert "dana@example.com" not in client.post("/api/preview?mask=1", content=build("clean")).text
+def test_upload_never_sends_contact_details(sent: list) -> None:
+    _upload(build("clean"), job_text=JOB + "\nhr@example.com 050-555-0199")
+    assert len(sent) == 3
+    text = json.dumps(sent)
+    for secret in ("dana@example.com", "050-555-0101", "hr@example.com", "050-555-0199"):
+        assert secret not in text
+    masked = cv.read_pages(build("clean"), mask=True, force_vlm=True)[0].png
+    assert base64.b64encode(masked).decode() in text
 
 
-def test_bad_and_big_uploads_are_refused() -> None:
-    assert client.post("/api/preview", content=b"hello").status_code == 400
-    assert client.post("/api/preview", content=b"0" * (5 * 1024 * 1024 + 1)).status_code == 413
+def test_a_scan_is_not_sent(sent: list) -> None:
+    body = _upload(build("scanned"), job_text=JOB).json()
+    assert len(sent) == 1  # the job only
+    assert body["comparison"]["ours"] == "person"
 
 
-def test_planted_claim_is_blocked_live() -> None:
-    result = client.post("/api/plant/clean").json()
-    planted = [item for item in result["skills"] if item["name"] == "Kubernetes"]
-    assert [item["status"] for item in planted] == ["blocked"]
-    assert client.post("/api/plant/nope").status_code == 404
+def test_job_can_be_a_pdf(sent: list) -> None:
+    files = {"candidate": ("cv.pdf", build("clean")), "job": ("job.pdf", build("overlap"))}
+    assert client.post("/api/run", files=files).status_code == 200
+
+
+def test_scanned_job_asks_for_text(sent: list) -> None:
+    files = {"candidate": ("cv.pdf", build("clean")), "job": ("job.pdf", build("scanned"))}
+    response = client.post("/api/run", files=files)
+    assert response.status_code == 400 and "להדביק" in response.json()["detail"]
+
+
+def test_bad_uploads_are_refused(sent: list) -> None:
+    assert _upload(b"hello", job_text=JOB).status_code == 400
+    assert _upload(b"0" * (cv.MAX_BYTES + 1), job_text=JOB).status_code == 413
+    assert _upload(build("clean")).status_code == 400
+    assert client.post("/api/run", data={"job_text": JOB}).status_code == 400
+    assert sent == []
+
+
+def test_model_failure_is_said_out_loud(monkeypatch: pytest.MonkeyPatch) -> None:
+    def down(*_args: object, **_kwargs: object) -> None:
+        raise cv.ModelError("timeout")
+
+    monkeypatch.setattr(cv, "call_model", down)
+    response = _upload(build("clean"), job_text=JOB)
+    assert response.status_code == 502 and "AI" in response.json()["detail"]

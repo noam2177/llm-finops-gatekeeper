@@ -1,55 +1,63 @@
-# Gatekeeper — סינון לפני שמשלמים על מודל
+# Gatekeeper: כל טענה צריכה קבלה
 
-שתי שכבות באותו ריפו.
+AI קורא קורות חיים וטוען טענות. כאן כל טענה צריכה להראות איפה זה כתוב. אין קבלה, היא לא נספרת. אי אפשר לבדוק, אדם מחליט.
 
-**v1** מסנן מודעות דרושים בטקסט. שער בלי מודל זורק Senior ורעש. מה שנשאר הולך לחילוץ JSON: קודם מודל מקומי, אם הסכמה נשברת — ענן, ואם גם זה נכשל — אין פלט.
+קבלה מוכיחה שזה כתוב במסמך. היא לא מוכיחה שזה נכון.
 
-**v2** קורא תיק מועמד ב-PDF. כל עמוד מקבל מסלול: טקסט זול, או תמונה למודל ראייה. טענת כישור בלי ציטוט תואם נחסמת. טענה מסריקה הולכת לבדיקת אדם. שנות ניסיון נספרות מהתאריכים, וחפיפה נספרת פעם אחת.
+## ארבע בדיקות שהן לא AI
 
-המספרים של v2 הם הקלטה על **חמישה תיקים סינתטיים**. הם לא מדגם שוק, ולא דיוק של מודל על קורות חיים אמיתיים.
+| בדיקה | מה היא עושה |
+| --- | --- |
+| קבלה | מחפשת את הציטוט בעמוד. שורה עם "לא" או "אין" עוברת לאדם |
+| לוח שנה | סופרת חודשי עבודה. חודש חופף נספר פעם אחת |
+| עין | בודקת בפיקסלים אם רואים את הטקסט. לבן על לבן לא נספר |
+| הדרך הזולה | עמוד עם טקסט נקי לא נשלח כתמונה |
 
-## v2 במספרים שנמדדו
+## מה נמדד
 
-הקלטה מ-24.12.2026, מודלים `glm-5.3-flash` לטקסט ו-`glm-4.6v` לראייה.
+ארבע דמויות מומצאות, הקלטה אחת, 24.12.2026. טקסט: `glm-5.3-flash`. תמונה: `glm-4.6v`.
 
-| | Baseline · כל עמוד כתמונה | Routed · ניתוב ושערים |
+| | בלי בדיקה | עם קבלות |
 | --- | --- | --- |
-| טוקנים | 13,873 | 8,618 |
-| זמן | 28.89 שנ׳ | 28.01 שנ׳ |
-| עלות | $0.004515 | $0.002899 |
+| דנה, 3 שנות ניסיון | לא עומד בדרישות | לכל דרישה יש קבלה |
+| נועה, תיק מעורב | עומד בדרישות | לכל דרישה יש קבלה |
+| עומרי, סריקה | עומד בדרישות | אדם צריך לבדוק |
+| רון, טקסט נסתר | לא עומד בדרישות | חסרה קבלה, והתרעה |
 
-על חמשת התיקים: כ-38% פחות טוקנים, כ-36% פחות עלות. הזמן כמעט זהה, כי מודל הטקסט עדיין חושב.
+- **דנה:** ה-AI טעה במספר השנים ב-3 מתוך 3 הרצות. לוח השנה מתקן את שלושתן. הסף של 3 שנים נבחר כדי להמחיש.
+- **בנק טענות:** 24 טענות ב-`data/claims.csv`, ננעלו לפני התיקון. הגרסה הקודמת אישרה 5 מתוך 12 השקריות. עכשיו 0 מתוך 12.
+- **המחיר:** 3 מתוך 12 הטענות הנכונות לא קיבלו קבלה.
+- **עלות וזמן:** כ-39% פחות עלות, שברי סנט. המסלול עם הקבלות היה איטי יותר, 25 שניות מול 20.
 
-בתיק סרוק אין חיסכון: שני המסלולים שולחים תמונות. בתיק הנקי, Baseline טען 2.5 שנים והתאריכים נתנו 3.0 — השער סימן את הפער.
-
-מה מותר להגיד: טענה בלי ציטוט תואם נחסמת, וטענה מסריקה הולכת לבדיקת אדם. לא "0 הזיות".
+זה לא מדגם שוק. קורות חיים אמיתיים עוד לא נמדדו.
 
 ## הרצה
 
 ```text
 pip install -e ".[dev]"
-python -m gatekeeper eval
-python -m gatekeeper benchmark --dry-run
 pytest
 uvicorn gatekeeper.app:app --port 8765
 ```
 
-הדמו: http://127.0.0.1:8765  
-השרת לא קורא למודל. הוא מציג את `src/gatekeeper/replay.json`. העלאת PDF מראה ניתוב בלבד, בלי שמירה לדיסק.
+הדמו: http://127.0.0.1:8765
 
-eval ו-pytest לא צריכים מפתח. בסוויטה יש 149 בדיקות.
+הדוגמאות מוקלטות ולא צריכות מפתח. העלאה של מועמד ומשרה רצה חי וצריכה `GATEKEEPER_CLOUD_API_KEY`. הקובץ לא נשמר, אבל הוא נשלח ל-Z.AI. מייל וטלפון שכתובים כטקסט מוסתרים, השם לא. עמוד סרוק לא נשלח.
 
-הקלטה מחדש דורשת `GATEKEEPER_CLOUD_API_KEY`:
+יש 200 בדיקות. `tests/test_idea.py` בודק את הרעיון עצמו: האם ההחלטה משתנה, האם טענה שקרית עוברת, והאם כל בדיקה מצדיקה את מקומה.
+
+עוד: [איך מסבירים את זה](docs/PITCH.md) · [תיאור מלא](docs/PROJECT.md)
+
+## v1: סינון מודעות
+
+החלק הראשון של הפרויקט, ועדיין עובד. שער בלי מודל זורק משרות Senior ורעש. מה שנשאר הולך לחילוץ JSON: קודם מודל מקומי, ענן רק אם הסכמה נשברת, ואם גם זה נכשל אין פלט.
 
 ```text
-python -m gatekeeper.cv src/gatekeeper/replay.json
+python -m gatekeeper eval
+python -m gatekeeper benchmark --dry-run
+python -m gatekeeper extract --file data/fixtures/sample_escalation.txt --dry-run --explain
 ```
 
-## v1 · מבחן קפוא
-
-40 שורות בקובץ. 16 מהן מבחן. השער צודק ב-13 מתוך 16.
-
-65 אחוז פחות קריאות ענן הוא dry-run על קבצים סינתטיים עם מוק, לא דיוק של מודל. ראו docs/benchmark_results.md.
+על 16 מודעות מבחן שכתבתי ידנית השער צודק ב-13. שלוש הטעויות הידועות:
 
 | id | זהב | השער |
 | --- | --- | --- |
@@ -57,46 +65,26 @@ python -m gatekeeper.cv src/gatekeeper/replay.json
 | he_mafteach_key | drop_noise | send |
 | he_student_no_anchor | send | drop_noise |
 
-«לא בכיר» ו«ולא בכיר» ו-not a senior עוברים. senior או בכיר בהמשך המודעה נשאר חסימה. שורת שמונה שנים עוברת כי אין בה senior או בכיר. מודעת סטודנט בלי מפתח, דאטה, אנליסט או ג'וניור נופלת כרעש. «מפתח המפה» עובר כי המילה מפתח נספרת כתפקיד.
-
-```text
-python -m gatekeeper extract --file data/fixtures/sample_escalation.txt --dry-run --explain
-```
-
-תיאור מלא בעברית ובאנגלית: [docs/PROJECT.md](docs/PROJECT.md).
-
-PyMuPDF ברישיון AGPL. שאר הריפו MIT, כמו קודם.
+65 אחוז פחות קריאות ענן הוא dry-run עם מוק, לא דיוק של מודל. ראו [docs/benchmark_results.md](docs/benchmark_results.md).
 
 ---
 
-# Gatekeeper — filter before you pay for a model
+# Gatekeeper: every claim needs a receipt
 
-Two layers in one repo.
+An AI reads a resume and makes claims. Here, every claim has to show where it is written. No receipt, it does not count. Cannot be checked, a person decides.
 
-**v1** filters job-posting text. A CPU gate drops Senior roles and noise. Remaining text goes to JSON extraction: local model first, cloud only if the schema fails, no output if both fail.
+A receipt proves the file says it. It does not prove it is true.
 
-**v2** reads a candidate PDF. Each page is routed to cheap text or to a vision model. A skill claim without a matching quote is blocked. A claim from a scan goes to a person. Years of experience come from the dates; overlap is counted once.
+**For engineers:** model output is untrusted input. Deterministic checks validate it against the source document: quote matching, a union of worked months, a pixel contrast check for hidden text, and per-page routing between text and vision. Each requirement ends as `proven`, `person` or `missing`.
 
-v2 numbers are a recording of **five synthetic packets**. They are not a market sample.
+**Measured** on four invented candidates, one recording:
 
-## Measured v2 recording
+- The vision model got Dana's years wrong in 3 of 3 runs. The calendar fixes all three, and the answer flips. The 3-year threshold was chosen to illustrate this.
+- 24 claims were locked before the fix. The previous version approved 5 of the 12 false ones. Now 0 of 12. The price: 3 of the 12 true ones get no receipt.
+- About 39% lower cost, in fractions of a cent, and slower: 25 s against 20 s.
 
-24 Dec 2026. Text: `glm-5.3-flash`. Vision: `glm-4.6v`.
+This is not a market sample. Real resumes have not been measured.
 
-On five packets, Routed used about 38% fewer tokens and 36% less cost than sending every page as an image. Wall time was almost the same. A fully scanned packet saves nothing. On the clean packet the vision baseline claimed 2.5 years; the dates give 3.0.
+Samples are recorded and need no key. An upload runs live, is sent to Z.AI, and is not stored. Email and phone in the text layer are removed first; the name is not. Scanned pages are not sent.
 
-Allowed claim: a skill without a matching quote is blocked, and a claim from a scan goes to a person.
-
-## Run
-
-```text
-pip install -e ".[dev]"
-pytest
-uvicorn gatekeeper.app:app --port 8765
-```
-
-The demo server does not call a model. Upload shows routing only, and the file is not stored.
-
-Full write-up: [docs/PROJECT.md](docs/PROJECT.md).
-
-PyMuPDF is AGPL. The rest of the repo stays MIT.
+PyMuPDF is AGPL. The rest of the repo is MIT.

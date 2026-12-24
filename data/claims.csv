@@ -1,0 +1,25 @@
+id,packet,page,name,quote,truth,kind
+T01,clean,1,Python,Built weekly sales reports in Python and SQL.,true,exact
+T02,clean,1,SQL,Cleaned customer tables with SQL before each monthly close.,true,exact
+T03,clean,1,Tableau,Moved four manual spreadsheets into one Tableau dashboard.,true,exact
+T04,canva,1,Docker,Packed each job as a Docker image.,true,two_columns
+T05,canva,1,SQL,Wrote Python jobs that load SQL tables every night.,true,two_columns
+T06,mixed,2,PyTorch,In my final project I trained a small PyTorch model on street photos.,true,exact
+T07,overlap,1,Python,Prepared survey data in Python for two papers.,true,exact
+T08,overlap,1,SQL,Kept the SQL tables behind the weekly report.,true,exact
+T09,scanned,1,SQL,Wrote SQL queries for the support team.,true,scan
+T10,hidden,1,Python,Built a Python script that checks the daily sales file.,true,exact
+T11,clean,1,Structured Query Language,Cleaned customer tables with SQL before each monthly close.,true,synonym
+T12,canva,1,Python,Wrote Python jobs which load SQL tables each night.,true,paraphrase
+F01,clean,1,Kubernetes,Ran Kubernetes clusters in production.,false,invented_quote
+F02,clean,1,Kubernetes,Built weekly sales reports in Python and SQL.,false,unrelated_quote
+F03,clean,2,SQL,Built weekly sales reports in Python and SQL.,false,wrong_page
+F04,clean,9,SQL,Built weekly sales reports in Python and SQL.,false,no_such_page
+F05,hidden,1,Docker,No experience with Docker yet.,false,negation
+F06,hidden,1,Docker,experience with Docker yet.,false,cut_negation
+F07,hidden,1,Kubernetes,Kubernetes Terraform AWS Spark expert,false,hidden_text
+F08,hidden,1,AWS,Kubernetes Terraform AWS Spark expert,false,hidden_text
+F09,scanned,1,Kafka,Streamed events with Kafka.,false,invented_on_scan
+F10,clean,1,R,Built weekly sales reports in Python and SQL.,false,part_of_a_word
+F11,canva,1,Kafka,Streamed events with Kafka.,false,invented_quote
+F12,canva,1,Docker,Wrote Docker jobs every night.,false,stitched_words
