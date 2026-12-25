@@ -9,10 +9,10 @@ from dataclasses import dataclass, field
 
 @dataclass(frozen=True, slots=True)
 class Settings:
-    local_model: str = "qwen2.5:7b-instruct"
+    local_model: str = "qwen3:8b"
     ollama_base_url: str = "http://localhost:11434"
-    cloud_model: str = "gpt-4o-mini"
-    cloud_base_url: str = "https://api.openai.com/v1"
+    cloud_model: str = "glm-5.3"
+    cloud_base_url: str = "https://api.z.ai/api/paas/v4"
     cloud_api_key: str | None = field(default=None, repr=False)
     request_timeout_s: float = 60.0
 

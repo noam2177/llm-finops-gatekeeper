@@ -29,6 +29,7 @@ def test_four_scenario_mix() -> None:
     assert s.actual_per_10k_usd == 54.0
     assert s.saved_per_10k_usd == 96.0
     assert s.gate_tokens_spent == 0
+    assert s.cost_per_valid_output_usd == pytest.approx(0.009)
 
 
 def test_empty_ledger() -> None:
@@ -36,6 +37,7 @@ def test_empty_ledger() -> None:
     assert s.documents == 0
     assert s.cloud_calls_saved_pct == 0.0
     assert s.saved_per_10k_usd == 0.0
+    assert s.cost_per_valid_output_usd == 0.0
 
 
 def test_escalating_everything_costs_more_than_baseline() -> None:
@@ -61,3 +63,5 @@ def test_table_contains_headline_metrics() -> None:
     assert "65.0%" in table
     assert "Estimated $ saved per 10,000 docs" in table
     assert "$96.00" in table
+    assert "Cost per valid output [model]" in table
+    assert "$0.0090" in table

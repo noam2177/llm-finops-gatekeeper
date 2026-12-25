@@ -1,4 +1,4 @@
-"""``python -m gatekeeper {benchmark,extract}``.
+"""``python -m gatekeeper {benchmark,extract,eval}``.
 
 All path arguments are confined to the current working directory, so run the
 CLI from the repository root.
@@ -173,7 +173,18 @@ def _parser() -> argparse.ArgumentParser:
     extract = sub.add_parser("extract", parents=[common], help="extract a single document")
     extract.add_argument("--file", required=True)
     extract.add_argument("--explain", action="store_true", help="print a step-by-step trace")
+
+    ev = sub.add_parser("eval", help="score the CPU gate on labeled posts")
+    ev.add_argument("--posts", default="data/labeled_posts.csv")
     return parser
+
+
+def _eval(args: argparse.Namespace, root: Path) -> int:
+    from gatekeeper.metrics.gate_eval import evaluate, load_posts, render_report
+
+    path = confine_path(args.posts, root=root, must_exist=True)
+    print(render_report(evaluate(load_posts(path))), end="")
+    return 0
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -181,6 +192,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     root = Path.cwd().resolve()
     load_dotenv(root / ".env")
+    if args.command == "eval":
+        try:
+            return _eval(args, root)
+        except (PathOutsideWorkspaceError, FileNotFoundError, ValueError) as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 1
     handler = _benchmark if args.command == "benchmark" else _extract
     try:
         return asyncio.run(handler(args, root))

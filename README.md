@@ -1,78 +1,92 @@
-# AI Job Posting Filter
+# Gatekeeper: לפני הגשה
 
-> **CPU senior-role gate + tiered local/cloud LLM extraction** for scraped job postings.
-> Spend cloud budget only on eligible Junior/Mid roles, with strict `JobPostingSchema` validation.
+בודקים אילו דרישות של המשרה באמת כתובות בקורות החיים. כל טענה צריכה קבלה. אין קבלה, היא לא נספרת. אי אפשר לבדוק, אדם מחליט.
 
-[![CI](https://github.com/noam2177/llm-finops-gatekeeper/actions/workflows/ci.yml/badge.svg)](https://github.com/noam2177/llm-finops-gatekeeper/actions/workflows/ci.yml)
-[![Repo](https://img.shields.io/badge/GitHub-llm--finops--gatekeeper-181717?logo=github)](https://github.com/noam2177/llm-finops-gatekeeper)
-![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)
-![Pydantic v2](https://img.shields.io/badge/pydantic-v2-e92063)
-![Tests](https://img.shields.io/badge/tests-53%20passing-brightgreen)
+קבלה מוכיחה שזה כתוב במסמך. היא לא מוכיחה שזה נכון.
 
-## Problem
+## ארבע בדיקות שהן לא AI
 
-Job boards and scrapers dump **Senior**, **Staff**, and **Principal** listings alongside Junior/Mid
-AI roles. Sending every scrape to a heavy cloud LLM wastes money and pollutes downstream filters.
+| בדיקה | מה היא עושה |
+| --- | --- |
+| קבלה | מחפשת את הציטוט בעמוד. שורה עם "לא" או "אין" עוברת לאדם |
+| לוח שנה | סופרת חודשי עבודה. חודש חופף נספר פעם אחת |
+| עין | בודקת בפיקסלים אם רואים את הטקסט. לבן על לבן לא נספר |
+| הדרך הזולה | עמוד עם טקסט נקי לא נשלח כתמונה |
 
-This pipeline:
+## מה נמדד
 
-1. **CPU gate** — regex rules drop Senior+ titles and non-job noise (0 tokens).
-2. **Tier 1 (local)** — Ollama extracts `tech_stack` + `requirements` into JSON.
-3. **Tier 2 (cloud)** — OpenAI-compatible API runs only when validation fails.
-4. **Abstain** — if both tiers fail schema checks, return no structured output.
+חמש דמויות מומצאות. ארבע הראשונות הוקלטו ב-24.12.2026. יעל הוקלטה ב-25.12.2026. טקסט: `glm-5.3-flash`. תמונה: `glm-4.6v`.
 
-## Dry-run benchmark (20 synthetic postings)
+| | פייפליין רגיל | עם הכלים |
+| --- | --- | --- |
+| דנה, 3 שנות ניסיון | הדרישות לא מתקיימות | לכל דרישה יש קבלה |
+| נועה, תיק מעורב | הדרישות מתקיימות | לכל דרישה יש קבלה |
+| עומרי, סריקה | הדרישות מתקיימות | צריך לבדוק |
+| רון, טקסט נסתר | הדרישות לא מתקיימות | חסרה קבלה, והתרעה |
+| יעל, עברית הפוכה | תלוי בתשובת המודל | העמוד העברי עובר לבדיקה |
 
-| Metric | Value |
-|---|---:|
-| Cloud calls saved vs naive baseline | **65%** |
-| Est. savings per 10,000 postings | **$96** |
-| Routing accuracy (fixtures) | **20/20** |
-| Hallucinations accepted | **0** |
+- **דנה:** ה-AI טעה במספר השנים ב-3 מתוך 3 הרצות. לוח השנה מתקן את שלושתן. הסף של 3 שנים נבחר כדי להמחיש.
+- **בנק טענות:** 24 טענות ב-`data/claims.csv`, ננעלו לפני התיקון. הגרסה הקודמת אישרה 5 מתוך 12 השקריות. עכשיו 0 מתוך 12.
+- **המחיר:** 3 מתוך 12 הטענות הנכונות לא קיבלו קבלה.
+- **עלות וזמן בהקלטה של 24.12:** כ-39% פחות עלות, שברי סנט. המסלול עם הקבלות היה איטי יותר, 25 שניות מול 20.
+- **שער לפני המודל:** על טקסט נקי הקוד סוגר דרישה רק עם שורה מלאה ובלי שלילה. אם הכל נסגר, אין קריאה למודל. זה רץ בהעלאה חיה. הדוגמאות הישנות במסך עדיין מההקלטה הקודמת.
 
-## Clone
+זה לא מדגם שוק. קורות חיים אמיתיים עוד לא נמדדו.
 
-```bash
-git clone https://github.com/noam2177/llm-finops-gatekeeper.git
-cd llm-finops-gatekeeper
+## הרצה
+
+```text
 pip install -e ".[dev]"
+pytest
+uvicorn gatekeeper.app:app --port 8765
 ```
 
-## Run
+הדמו: http://127.0.0.1:8765
 
-```bash
+הדוגמאות מוקלטות ולא צריכות מפתח. העלאה של קורות חיים ומשרה רצה חי וצריכה `GATEKEEPER_CLOUD_API_KEY`. הקובץ לא נשמר, אבל הוא נשלח ל-Z.AI. מייל וטלפון שכתובים כטקסט מוסתרים, השם לא. עמוד סרוק לא נשלח. עמוד עם עברית הפוכה לא נשלח כטקסט.
+
+יש 224 בדיקות. `tests/test_idea.py` בודק את הרעיון עצמו: האם ההחלטה משתנה, האם טענה שקרית עוברת, והאם כל בדיקה מצדיקה את מקומה. פסקת הפנייה נבנית רק מעובדות עם קבלה, והקוד חוסם כישור בלי קבלה.
+
+עוד: [איך מסבירים את זה](docs/PITCH.md) · [תיאור מלא](docs/PROJECT.md)
+
+## v1: סינון מודעות
+
+החלק הראשון של הפרויקט, ועדיין עובד. שער בלי מודל זורק משרות Senior ורעש. מה שנשאר הולך לחילוץ JSON: קודם מודל מקומי, ענן רק אם הסכמה נשברת, ואם גם זה נכשל אין פלט.
+
+```text
+python -m gatekeeper eval
 python -m gatekeeper benchmark --dry-run
 python -m gatekeeper extract --file data/fixtures/sample_escalation.txt --dry-run --explain
-pytest
 ```
 
-## `JobPostingSchema`
+על 16 מודעות מבחן שכתבתי ידנית השער צודק ב-13. שלוש הטעויות הידועות:
 
-```json
-{
-  "job_title": "Junior AI Developer",
-  "seniority_level": "junior",
-  "tech_stack": ["Python", "LLMs", "Pydantic"],
-  "requirements": ["1+ years Python", "LLM integration experience"],
-  "remote_ok": true
-}
-```
+| id | זהב | השער |
+| --- | --- | --- |
+| he_eight_years | drop_senior | send |
+| he_mafteach_key | drop_noise | send |
+| he_student_no_anchor | send | drop_noise |
 
-## Scenarios (fixtures)
+65 אחוז פחות קריאות ענן הוא dry-run עם מוק, לא דיוק של מודל. ראו [docs/benchmark_results.md](docs/benchmark_results.md).
 
-| Scn | Meaning | Count |
-|-----|---------|------:|
-| A | Senior role or scrape noise → **BLOCKED** at CPU gate | 5 |
-| B | Eligible posting → **local** model + schema OK | 8 |
-| C | Local validation fail → **cloud** escalation | 4 |
-| D | Unrecoverable scrape → **ABSTAIN** | 3 |
+---
 
-Regenerate fixtures: `python scripts/generate_fixtures.py`
+# Gatekeeper: every claim needs a receipt
 
-## Configuration
+An AI reads a resume and makes claims. Here, every claim has to show where it is written. No receipt, it does not count. Cannot be checked, a person decides.
 
-See [`.env.example`](.env.example) for Ollama, cloud API, timeouts, and FinOps pricing.
+A receipt proves the file says it. It does not prove it is true.
 
-## License
+**For engineers:** model output is untrusted input. Deterministic checks validate it against the source document: quote matching, a union of worked months, a pixel contrast check for hidden text, and per-page routing between text and vision. Each requirement ends as `proven`, `person` or `missing`.
 
-MIT
+**Measured** on invented candidates. The first four were recorded on 24.12.2026:
+
+- The vision model got Dana's years wrong in 3 of 3 runs. The calendar fixes all three, and the answer flips. The 3-year threshold was chosen to illustrate this.
+- 24 claims were locked before the fix. The previous version approved 5 of the 12 false ones. Now 0 of 12. The price: 3 of the 12 true ones get no receipt.
+- About 39% lower cost, in fractions of a cent, and slower: 25 s against 20 s.
+
+This is not a market sample. Real resumes have not been measured.
+
+Samples are recorded and need no key. An upload runs live, is sent to Z.AI, and is not stored. Email and phone in the text layer are removed first; the name is not. Scanned pages are not sent. A page with reversed Hebrew is not trusted as clean text.
+
+PyMuPDF is AGPL. The rest of the repo is MIT.
