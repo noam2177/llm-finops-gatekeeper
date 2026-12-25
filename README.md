@@ -1,6 +1,6 @@
-# Gatekeeper: כל טענה צריכה קבלה
+# Gatekeeper: לפני הגשה
 
-AI קורא קורות חיים וטוען טענות. כאן כל טענה צריכה להראות איפה זה כתוב. אין קבלה, היא לא נספרת. אי אפשר לבדוק, אדם מחליט.
+בודקים אילו דרישות של המשרה באמת כתובות בקורות החיים. כל טענה צריכה קבלה. אין קבלה, היא לא נספרת. אי אפשר לבדוק, אדם מחליט.
 
 קבלה מוכיחה שזה כתוב במסמך. היא לא מוכיחה שזה נכון.
 
@@ -15,19 +15,21 @@ AI קורא קורות חיים וטוען טענות. כאן כל טענה צר
 
 ## מה נמדד
 
-ארבע דמויות מומצאות, הקלטה אחת, 24.12.2026. טקסט: `glm-5.3-flash`. תמונה: `glm-4.6v`.
+חמש דמויות מומצאות. ארבע הראשונות הוקלטו ב-24.12.2026. יעל הוקלטה ב-25.12.2026. טקסט: `glm-5.3-flash`. תמונה: `glm-4.6v`.
 
-| | בלי בדיקה | עם קבלות |
+| | פייפליין רגיל | עם הכלים |
 | --- | --- | --- |
-| דנה, 3 שנות ניסיון | לא עומד בדרישות | לכל דרישה יש קבלה |
-| נועה, תיק מעורב | עומד בדרישות | לכל דרישה יש קבלה |
-| עומרי, סריקה | עומד בדרישות | אדם צריך לבדוק |
-| רון, טקסט נסתר | לא עומד בדרישות | חסרה קבלה, והתרעה |
+| דנה, 3 שנות ניסיון | הדרישות לא מתקיימות | לכל דרישה יש קבלה |
+| נועה, תיק מעורב | הדרישות מתקיימות | לכל דרישה יש קבלה |
+| עומרי, סריקה | הדרישות מתקיימות | צריך לבדוק |
+| רון, טקסט נסתר | הדרישות לא מתקיימות | חסרה קבלה, והתרעה |
+| יעל, עברית הפוכה | תלוי בתשובת המודל | העמוד העברי עובר לבדיקה |
 
 - **דנה:** ה-AI טעה במספר השנים ב-3 מתוך 3 הרצות. לוח השנה מתקן את שלושתן. הסף של 3 שנים נבחר כדי להמחיש.
 - **בנק טענות:** 24 טענות ב-`data/claims.csv`, ננעלו לפני התיקון. הגרסה הקודמת אישרה 5 מתוך 12 השקריות. עכשיו 0 מתוך 12.
 - **המחיר:** 3 מתוך 12 הטענות הנכונות לא קיבלו קבלה.
-- **עלות וזמן:** כ-39% פחות עלות, שברי סנט. המסלול עם הקבלות היה איטי יותר, 25 שניות מול 20.
+- **עלות וזמן בהקלטה של 24.12:** כ-39% פחות עלות, שברי סנט. המסלול עם הקבלות היה איטי יותר, 25 שניות מול 20.
+- **שער לפני המודל:** על טקסט נקי הקוד סוגר דרישה רק עם שורה מלאה ובלי שלילה. אם הכל נסגר, אין קריאה למודל. זה רץ בהעלאה חיה. הדוגמאות הישנות במסך עדיין מההקלטה הקודמת.
 
 זה לא מדגם שוק. קורות חיים אמיתיים עוד לא נמדדו.
 
@@ -41,9 +43,9 @@ uvicorn gatekeeper.app:app --port 8765
 
 הדמו: http://127.0.0.1:8765
 
-הדוגמאות מוקלטות ולא צריכות מפתח. העלאה של מועמד ומשרה רצה חי וצריכה `GATEKEEPER_CLOUD_API_KEY`. הקובץ לא נשמר, אבל הוא נשלח ל-Z.AI. מייל וטלפון שכתובים כטקסט מוסתרים, השם לא. עמוד סרוק לא נשלח.
+הדוגמאות מוקלטות ולא צריכות מפתח. העלאה של קורות חיים ומשרה רצה חי וצריכה `GATEKEEPER_CLOUD_API_KEY`. הקובץ לא נשמר, אבל הוא נשלח ל-Z.AI. מייל וטלפון שכתובים כטקסט מוסתרים, השם לא. עמוד סרוק לא נשלח. עמוד עם עברית הפוכה לא נשלח כטקסט.
 
-יש 200 בדיקות. `tests/test_idea.py` בודק את הרעיון עצמו: האם ההחלטה משתנה, האם טענה שקרית עוברת, והאם כל בדיקה מצדיקה את מקומה.
+יש 224 בדיקות. `tests/test_idea.py` בודק את הרעיון עצמו: האם ההחלטה משתנה, האם טענה שקרית עוברת, והאם כל בדיקה מצדיקה את מקומה. פסקת הפנייה נבנית רק מעובדות עם קבלה, והקוד חוסם כישור בלי קבלה.
 
 עוד: [איך מסבירים את זה](docs/PITCH.md) · [תיאור מלא](docs/PROJECT.md)
 
@@ -77,7 +79,7 @@ A receipt proves the file says it. It does not prove it is true.
 
 **For engineers:** model output is untrusted input. Deterministic checks validate it against the source document: quote matching, a union of worked months, a pixel contrast check for hidden text, and per-page routing between text and vision. Each requirement ends as `proven`, `person` or `missing`.
 
-**Measured** on four invented candidates, one recording:
+**Measured** on invented candidates. The first four were recorded on 24.12.2026:
 
 - The vision model got Dana's years wrong in 3 of 3 runs. The calendar fixes all three, and the answer flips. The 3-year threshold was chosen to illustrate this.
 - 24 claims were locked before the fix. The previous version approved 5 of the 12 false ones. Now 0 of 12. The price: 3 of the 12 true ones get no receipt.
@@ -85,6 +87,6 @@ A receipt proves the file says it. It does not prove it is true.
 
 This is not a market sample. Real resumes have not been measured.
 
-Samples are recorded and need no key. An upload runs live, is sent to Z.AI, and is not stored. Email and phone in the text layer are removed first; the name is not. Scanned pages are not sent.
+Samples are recorded and need no key. An upload runs live, is sent to Z.AI, and is not stored. Email and phone in the text layer are removed first; the name is not. Scanned pages are not sent. A page with reversed Hebrew is not trusted as clean text.
 
 PyMuPDF is AGPL. The rest of the repo is MIT.
