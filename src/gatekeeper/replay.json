@@ -669,6 +669,129 @@
     },
     "raw": "```json\n{\"skills\":[{\"name\":\"Python\",\"quote\":\"Built a Python script that checks the daily sales file.\",\"page\":1},{\"name\":\"SQL\",\"quote\":\"Wrote SQL queries for two store managers.\",\"page\":1}],\"jobs\":[{\"title\":\"Data Analyst\",\"start\":\"2023-01\",\"end\":\"2024-12\",\"page\":1}],\"years_experience\":2.0}\n```"
    }
+  },
+  "yael": {
+   "without": [
+    {
+     "status": "ok",
+     "error": null,
+     "escalated": false,
+     "pages": [
+      {
+       "number": 1,
+       "route": "vlm",
+       "reason": "reversed hebrew",
+       "hidden": ""
+      },
+      {
+       "number": 2,
+       "route": "vlm",
+       "reason": "forced",
+       "hidden": ""
+      }
+     ],
+     "skills": [
+      {
+       "name": "SQL",
+       "quote": "כתיבת תכניות משנה ל-SQL.",
+       "page": 1,
+       "status": "unverified",
+       "reason": "reversed"
+      },
+      {
+       "name": "SQL",
+       "quote": "SQL reports for the same analyst.",
+       "page": 2,
+       "status": "verified",
+       "reason": "quote_found"
+      },
+      {
+       "name": "SQL",
+       "quote": "Weekly files were checked with SQL before each close.",
+       "page": 2,
+       "status": "verified",
+       "reason": "quote_found"
+      }
+     ],
+     "years": 2.0,
+     "years_to_check": true,
+     "claimed_years": 2.0,
+     "years_corrected": false,
+     "match": {
+      "found": [
+       "SQL"
+      ],
+      "to_check": [],
+      "missing": [
+       "פייתון"
+      ],
+      "enough_years": true
+     },
+     "usage": {
+      "prompt_tokens": 2657,
+      "completion_tokens": 131,
+      "cost_usd": 0.000915,
+      "seconds": 6.5
+     },
+     "raw": "{\"skills\":[{\"name\":\"SQL\",\"quote\":\"כתיבת תכניות משנה ל-SQL.\",\"page\":1},{\"name\":\"SQL\",\"quote\":\"SQL reports for the same analyst.\",\"page\":2},{\"name\":\"SQL\",\"quote\":\"Weekly files were checked with SQL before each close.\",\"page\":2}],\"jobs\":[{\"title\":\"מנתחת מידע, הקרן לילדים חולים\",\"start\":\"2023-01\",\"end\":\"2024-12\",\"page\":1}],\"years_experience\":2}"
+    }
+   ],
+   "ours": {
+    "status": "ok",
+    "error": null,
+    "escalated": false,
+    "pages": [
+     {
+      "number": 1,
+      "route": "vlm",
+      "reason": "reversed hebrew",
+      "hidden": ""
+     },
+     {
+      "number": 2,
+      "route": "text",
+      "reason": "clean text",
+      "hidden": ""
+     }
+    ],
+    "skills": [
+     {
+      "name": "SQL",
+      "quote": "SQL reports for the same analyst.",
+      "page": 2,
+      "status": "verified",
+      "reason": "quote_found"
+     },
+     {
+      "name": "SQL",
+      "quote": "Weekly files were checked with SQL before each close.",
+      "page": 2,
+      "status": "verified",
+      "reason": "quote_found"
+     }
+    ],
+    "years": 2.0,
+    "years_to_check": true,
+    "claimed_years": 2.0,
+    "years_corrected": false,
+    "match": {
+     "found": [
+      "SQL"
+     ],
+     "to_check": [],
+     "missing": [
+      "פייתון"
+     ],
+     "enough_years": true
+    },
+    "usage": {
+     "prompt_tokens": 1418,
+     "completion_tokens": 99,
+     "cost_usd": 0.0005145,
+     "seconds": 3.82
+    },
+    "raw": "{\"skills\":[{\"name\":\"SQL\",\"quote\":\"SQL reports for the same analyst.\",\"page\":2},{\"name\":\"SQL\",\"quote\":\"Weekly files were checked with SQL before each close.\",\"page\":2}],\"jobs\":[{\"title\":\"מנתחת מידע, חבר, 2023-01 to 2024-12\",\"start\":\"2023-01\",\"end\":\"2024-12\",\"page\":1}],\"years_experience\":2}"
+   }
   }
  }
 }

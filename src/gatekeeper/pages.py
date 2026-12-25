@@ -15,6 +15,15 @@ _DATEISH = re.compile(r"(19|20)\d\d")
 MIN_TEXT = 40  # characters; a page with less has no usable text layer
 MIN_CONTRAST = 24  # of 255; a flatter area shows no letters
 DPI = 100
+_HEBREW_WORD = re.compile(r"[\u0590-\u05ff]+")
+_FINAL = set("ךםןףץ")
+
+
+def reversed_hebrew(text: str) -> bool:
+    """True when Hebrew words start with a final letter, like םולש. Do not reverse the string."""
+    words = _HEBREW_WORD.findall(text)
+    hits = [word for word in words if word[0] in _FINAL]
+    return len(hits) >= 2 or (len(hits) == 1 and len(words) <= 3)
 
 
 @dataclass(frozen=True)
@@ -97,6 +106,8 @@ def read_pages(pdf: bytes, *, mask: bool = False, force_vlm: bool = False) -> li
         text = "\n".join(line for _, line in lines) if hidden else page.get_text().strip()
         if len(text) < MIN_TEXT:
             route, reason = ("withheld" if mask else "vlm"), "no text layer"
+        elif reversed_hebrew(text):
+            route, reason = ("withheld" if mask else "vlm"), "reversed hebrew"
         elif _columns(lines):
             route, reason = "vlm", "two columns"
         elif force_vlm:

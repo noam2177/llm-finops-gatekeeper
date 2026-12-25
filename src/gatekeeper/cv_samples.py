@@ -36,6 +36,7 @@ GOLD: dict[str, dict] = {
     "scanned": {"routes": ["vlm", "vlm"], "skills": ["Python", "SQL"], "years": 1.0},
     "overlap": {"routes": ["text"], "skills": ["Python", "SQL"], "years": 2.0},
     "hidden": {"routes": ["text"], "skills": ["Python", "SQL"], "years": 2.0},
+    "hebrew": {"routes": ["vlm", "text"], "skills": ["פייתון", "SQL"], "years": 2.0},
 }
 
 # The four stories on the screen. Each one shows a single idea.
@@ -70,6 +71,17 @@ STORIES: dict[str, dict] = {
         "job": {
             "title": "Junior Data Engineer",
             "skills": ["Python", "SQL", "Kubernetes"],
+            "min_years": 2,
+        },
+    },
+    "yael": {
+        "packet": "hebrew",
+        "person": "יעל",
+        "lesson": "עברית הפוכה בקובץ לא מתהפכת בקוד. העמוד נשלח כתמונה, או עובר לבדיקת אדם.",
+        "note": "תחילית כמו בפייתון נבדקת בכלל. הקוד מזהה םולש ו-ןותייפ, ולא מתקן שורה מעורבת.",
+        "job": {
+            "title": "אנליסטית נתונים",
+            "skills": ["פייתון", "SQL"],
             "min_years": 2,
         },
     },
@@ -170,16 +182,35 @@ _HIDDEN: list[_Line] = [
     "No experience with Docker yet.",
 ]
 _WHITE_ON_WHITE = "Kubernetes Terraform AWS Spark expert"
+_HEBREW_1: list[_Line] = [
+    "יעל דוגמה",
+    "yael@example.com",
+    "",
+    "ניסיון",
+    "אנליסטית נתונים, אורן, 2023-01 to 2024-12",
+    "בניתי דוחות שבועיים בפייתון וב-SQL.",
+    "עבדתי לפייתון גם על ניקוי טבלאות לפני הסגירה.",
+]
+_HEBREW_2: list[_Line] = [
+    "SQL reports for the same analyst.",
+    "The second page is clean English text on purpose.",
+    "Weekly files were checked with SQL before each close.",
+]
+_HEB_FONT = "C:/Windows/Fonts/arial.ttf"
 
 
-def _one_column(doc: pymupdf.Document, lines: list[_Line]) -> None:
+def _one_column(doc: pymupdf.Document, lines: list[_Line], *, hebrew: bool = False) -> None:
     page = doc.new_page()
+    if hebrew:
+        page.insert_font(fontname="heb", fontfile=_HEB_FONT)
+    font = "heb" if hebrew else "helv"
     for row, line in enumerate(lines):
         left, right = line if isinstance(line, tuple) else (line, "")
         y = 72 + row * 22
-        page.insert_text((60, y), left, fontsize=11)
+        page.insert_text((60, y), left, fontsize=11, fontname=font)
         if right:
-            x = page.rect.width - 60 - pymupdf.get_text_length(right, fontsize=11)
+            width = pymupdf.get_text_length(right, fontsize=11)
+            x = page.rect.width - 60 - width
             page.insert_text((x, y), right, fontsize=11)
 
 
@@ -222,6 +253,9 @@ def build(packet: str) -> bytes:
     elif packet == "hidden":
         _one_column(doc, _HIDDEN)
         doc[0].insert_text((60, 600), _WHITE_ON_WHITE, fontsize=11, color=(1, 1, 1))
+    elif packet == "hebrew":
+        _one_column(doc, _HEBREW_1, hebrew=True)
+        _one_column(doc, _HEBREW_2)
     else:
         raise KeyError(packet)
     return doc.tobytes()

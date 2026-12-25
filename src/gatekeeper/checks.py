@@ -9,7 +9,7 @@ from datetime import date
 from pydantic import BaseModel
 
 from gatekeeper.model import JOB_PROMPT, ModelError, Reply
-from gatekeeper.pages import _PII, MIN_TEXT, Page, _is_phone_or_mail
+from gatekeeper.pages import _PII, MIN_TEXT, Page, _is_phone_or_mail, reversed_hebrew
 from gatekeeper.pipeline.validation import _json_value
 
 _NEGATED = re.compile(
@@ -49,10 +49,13 @@ def _norm(text: str) -> str:
     return " ".join(text.split()).casefold()
 
 
+_PREFIX = "בלמכשוה"
+
+
 def mentions(name: str, text: str) -> bool:
-    """Whole word only, so C is not found in C++. A Hebrew prefix is fine: בPython."""
+    """Whole word only, so C is not found in C++. One Hebrew prefix is fine: בפייתון."""
     name = _norm(name)
-    pattern = rf"(?<![^\W\u0590-\u05ff]){re.escape(name)}(?![\w+#])"
+    pattern = rf"(?<![\w+#])[{_PREFIX}]?{re.escape(name)}(?![\w+#])"
     return bool(name) and re.search(pattern, _norm(text)) is not None
 
 
@@ -88,6 +91,8 @@ def _skill_status(claim: Skill, pages: list[Page]) -> tuple[str, str]:
         return "blocked", "no_quote"
     page = pages[claim.page - 1]
     text = _norm(page.text)
+    if reversed_hebrew(page.text):
+        return "unverified", "reversed"
     if len(text) < MIN_TEXT:
         return "unverified", "scan"
     lines = [_norm(line) for line in page.text.splitlines() if line.strip()]
@@ -111,7 +116,7 @@ def _months(job: Job, pages: list[Page], today: date) -> set[int]:
         return set()
     if end < start:
         return set()
-    if len(text) >= MIN_TEXT:
+    if len(text) >= MIN_TEXT and not reversed_hebrew(pages[job.page - 1].text):
         needed = [_norm(job.title), job.start[:4]] + ([job.end[:4]] if job.end else [])
         if not all(item in text for item in needed):
             return set()
@@ -125,7 +130,9 @@ def check(raw: str, pages: list[Page], today: date) -> dict:
     for job in data.jobs:
         worked = _months(job, pages, today)
         months |= worked
-        from_scan |= bool(worked) and len(_norm(pages[job.page - 1].text)) < MIN_TEXT
+        if worked:
+            page_text = pages[job.page - 1].text
+            from_scan |= len(_norm(page_text)) < MIN_TEXT or reversed_hebrew(page_text)
     years = round(len(months) / 12, 1)
     claimed = data.years_experience
     skills = []

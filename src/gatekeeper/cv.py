@@ -50,6 +50,7 @@ from gatekeeper.pages import (
     Page,
     build_content,
     read_pages,
+    reversed_hebrew,
 )
 
 MAX_CALLS = 2  # one text try, then one retry with pictures. Never more.
@@ -81,6 +82,7 @@ __all__ = [
     "mentions",
     "read_job",
     "read_pages",
+    "reversed_hebrew",
     "run",
 ]
 

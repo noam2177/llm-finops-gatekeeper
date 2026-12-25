@@ -64,6 +64,45 @@ def test_hebrew_negation_and_prefix() -> None:
     assert [item["status"] for item in items] == ["unverified", "verified"]
 
 
+@pytest.mark.parametrize("prefix", list("בלמכשוה"))
+def test_a_hebrew_prefix_before_a_hebrew_skill_counts(prefix: str) -> None:
+    from gatekeeper.checks import mentions
+
+    assert mentions("פייתון", prefix + "פייתון") is True
+    assert mentions("פייתון", "עבדתי " + prefix + "פייתון שנתיים") is True
+
+
+def test_reversed_hebrew_is_detected_and_plain_hebrew_is_not() -> None:
+    from gatekeeper.pages import reversed_hebrew
+
+    assert reversed_hebrew("םולש ןותייפ") is True
+    assert reversed_hebrew("שלום פייתון ועבודה") is False
+    assert reversed_hebrew("Python 2024 and SQL") is False
+
+
+def test_a_reversed_hebrew_page_is_not_trusted_as_clean_text() -> None:
+    pages = read_pages(build("hebrew"))
+    assert pages[0].route == "vlm"
+    assert pages[0].reason == "reversed hebrew"
+    assert pages[1].route == "text"
+    masked = read_pages(build("hebrew"), mask=True)
+    assert masked[0].route == "withheld"
+    item = check(
+        answer([skill("פייתון", "בניתי דוחות שבועיים בפייתון וב-SQL.", page=1)]),
+        pages,
+        TODAY,
+    )["skills"][0]
+    assert (item["status"], item["reason"]) == ("unverified", "reversed")
+
+
+def test_a_skill_inside_another_hebrew_word_does_not_count() -> None:
+    from gatekeeper.checks import mentions
+
+    assert mentions("פייתון", "שלוםפייתון") is False
+    assert mentions("פייתון", "פייתונאי") is False
+    assert mentions("C", "C++") is False
+
+
 def test_words_from_different_lines_are_not_a_quote() -> None:
     item = _first("canva", skill("Docker", "Wrote Docker jobs every night."))
     assert (item["status"], item["reason"]) == ("blocked", "no_quote")
