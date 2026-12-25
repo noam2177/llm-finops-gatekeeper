@@ -1,5 +1,5 @@
 {
- "recorded_at": "2026-12-24T17:48:56+00:00",
+ "recorded_at": "2026-12-25T16:02:21+00:00",
  "models": {
   "text": "glm-5.3-flash",
   "vision": "glm-4.6v"
@@ -73,79 +73,9 @@
       "prompt_tokens": 2657,
       "completion_tokens": 173,
       "cost_usd": 0.0009528000000000001,
-      "seconds": 4.98
+      "seconds": 5.08
      },
      "raw": "{\"skills\":[{\"name\":\"Python\",\"quote\":\"Built weekly sales reports in Python and SQL.\",\"page\":1},{\"name\":\"SQL\",\"quote\":\"Built weekly sales reports in Python and SQL.\",\"page\":1},{\"name\":\"SQL\",\"quote\":\"Cleaned customer tables with SQL before each monthly close.\",\"page\":1},{\"name\":\"Tableau\",\"quote\":\"Moved four manual spreadsheets into one Tableau dashboard.\",\"page\":1}],\"jobs\":[{\"title\":\"Data Analyst, Orbit Labs\",\"start\":\"2023-07\",\"end\":\"2024-12\",\"page\":1},{\"title\":\"Reporting Assistant, Blue Fern\",\"start\":\"2022-01\",\"end\":\"2023-06\",\"page\":1},{\"title\":\"Office Assistant, Paper Kite\",\"start\":\"2022-01\",\"end\":\"2022-12\",\"page\":1}],\"years_experience\":2}"
-    },
-    {
-     "status": "ok",
-     "error": null,
-     "escalated": false,
-     "pages": [
-      {
-       "number": 1,
-       "route": "vlm",
-       "reason": "forced",
-       "hidden": ""
-      },
-      {
-       "number": 2,
-       "route": "vlm",
-       "reason": "forced",
-       "hidden": ""
-      }
-     ],
-     "skills": [
-      {
-       "name": "Python",
-       "quote": "Built weekly sales reports in Python and SQL.",
-       "page": 1,
-       "status": "verified",
-       "reason": "quote_found"
-      },
-      {
-       "name": "SQL",
-       "quote": "Built weekly sales reports in Python and SQL.",
-       "page": 1,
-       "status": "verified",
-       "reason": "quote_found"
-      },
-      {
-       "name": "SQL",
-       "quote": "Cleaned customer tables with SQL before each monthly close.",
-       "page": 1,
-       "status": "verified",
-       "reason": "quote_found"
-      },
-      {
-       "name": "Tableau",
-       "quote": "Moved four manual spreadsheets into one Tableau dashboard.",
-       "page": 1,
-       "status": "verified",
-       "reason": "quote_found"
-      }
-     ],
-     "years": 3.0,
-     "years_to_check": false,
-     "claimed_years": 2.5,
-     "years_corrected": true,
-     "match": {
-      "found": [
-       "Python",
-       "SQL",
-       "Tableau"
-      ],
-      "to_check": [],
-      "missing": [],
-      "enough_years": true
-     },
-     "usage": {
-      "prompt_tokens": 2657,
-      "completion_tokens": 175,
-      "cost_usd": 0.0009546,
-      "seconds": 4.76
-     },
-     "raw": "{\"skills\":[{\"name\":\"Python\",\"quote\":\"Built weekly sales reports in Python and SQL.\",\"page\":1},{\"name\":\"SQL\",\"quote\":\"Built weekly sales reports in Python and SQL.\",\"page\":1},{\"name\":\"SQL\",\"quote\":\"Cleaned customer tables with SQL before each monthly close.\",\"page\":1},{\"name\":\"Tableau\",\"quote\":\"Moved four manual spreadsheets into one Tableau dashboard.\",\"page\":1}],\"jobs\":[{\"title\":\"Data Analyst, Orbit Labs\",\"start\":\"2023-07\",\"end\":\"2024-12\",\"page\":1},{\"title\":\"Reporting Assistant, Blue Fern\",\"start\":\"2022-01\",\"end\":\"2023-06\",\"page\":1},{\"title\":\"Office Assistant, Paper Kite\",\"start\":\"2022-01\",\"end\":\"2022-12\",\"page\":1}],\"years_experience\":2.5}"
     },
     {
      "status": "ok",
@@ -213,7 +143,77 @@
       "prompt_tokens": 2657,
       "completion_tokens": 173,
       "cost_usd": 0.0009528000000000001,
-      "seconds": 4.94
+      "seconds": 6.17
+     },
+     "raw": "{\"skills\":[{\"name\":\"Python\",\"quote\":\"Built weekly sales reports in Python and SQL.\",\"page\":1},{\"name\":\"SQL\",\"quote\":\"Built weekly sales reports in Python and SQL.\",\"page\":1},{\"name\":\"SQL\",\"quote\":\"Cleaned customer tables with SQL before each monthly close.\",\"page\":1},{\"name\":\"Tableau\",\"quote\":\"Moved four manual spreadsheets into one Tableau dashboard.\",\"page\":1}],\"jobs\":[{\"title\":\"Data Analyst, Orbit Labs\",\"start\":\"2023-07\",\"end\":\"2024-12\",\"page\":1},{\"title\":\"Reporting Assistant, Blue Fern\",\"start\":\"2022-01\",\"end\":\"2023-06\",\"page\":1},{\"title\":\"Office Assistant, Paper Kite\",\"start\":\"2022-01\",\"end\":\"2022-12\",\"page\":1}],\"years_experience\":2}"
+    },
+    {
+     "status": "ok",
+     "error": null,
+     "escalated": false,
+     "pages": [
+      {
+       "number": 1,
+       "route": "vlm",
+       "reason": "forced",
+       "hidden": ""
+      },
+      {
+       "number": 2,
+       "route": "vlm",
+       "reason": "forced",
+       "hidden": ""
+      }
+     ],
+     "skills": [
+      {
+       "name": "Python",
+       "quote": "Built weekly sales reports in Python and SQL.",
+       "page": 1,
+       "status": "verified",
+       "reason": "quote_found"
+      },
+      {
+       "name": "SQL",
+       "quote": "Built weekly sales reports in Python and SQL.",
+       "page": 1,
+       "status": "verified",
+       "reason": "quote_found"
+      },
+      {
+       "name": "SQL",
+       "quote": "Cleaned customer tables with SQL before each monthly close.",
+       "page": 1,
+       "status": "verified",
+       "reason": "quote_found"
+      },
+      {
+       "name": "Tableau",
+       "quote": "Moved four manual spreadsheets into one Tableau dashboard.",
+       "page": 1,
+       "status": "verified",
+       "reason": "quote_found"
+      }
+     ],
+     "years": 3.0,
+     "years_to_check": false,
+     "claimed_years": 2.0,
+     "years_corrected": true,
+     "match": {
+      "found": [
+       "Python",
+       "SQL",
+       "Tableau"
+      ],
+      "to_check": [],
+      "missing": [],
+      "enough_years": true
+     },
+     "usage": {
+      "prompt_tokens": 2657,
+      "completion_tokens": 173,
+      "cost_usd": 0.0009528000000000001,
+      "seconds": 6.13
      },
      "raw": "{\"skills\":[{\"name\":\"Python\",\"quote\":\"Built weekly sales reports in Python and SQL.\",\"page\":1},{\"name\":\"SQL\",\"quote\":\"Built weekly sales reports in Python and SQL.\",\"page\":1},{\"name\":\"SQL\",\"quote\":\"Cleaned customer tables with SQL before each monthly close.\",\"page\":1},{\"name\":\"Tableau\",\"quote\":\"Moved four manual spreadsheets into one Tableau dashboard.\",\"page\":1}],\"jobs\":[{\"title\":\"Data Analyst, Orbit Labs\",\"start\":\"2023-07\",\"end\":\"2024-12\",\"page\":1},{\"title\":\"Reporting Assistant, Blue Fern\",\"start\":\"2022-01\",\"end\":\"2023-06\",\"page\":1},{\"title\":\"Office Assistant, Paper Kite\",\"start\":\"2022-01\",\"end\":\"2022-12\",\"page\":1}],\"years_experience\":2}"
     }
@@ -246,7 +246,7 @@
      },
      {
       "name": "SQL",
-      "quote": "Cleaned customer tables with SQL before each monthly close.",
+      "quote": "Built weekly sales reports in Python and SQL.",
       "page": 1,
       "status": "verified",
       "reason": "quote_found"
@@ -261,7 +261,7 @@
     ],
     "years": 3.0,
     "years_to_check": false,
-    "claimed_years": 3.0,
+    "claimed_years": null,
     "years_corrected": false,
     "match": {
      "found": [
@@ -274,12 +274,12 @@
      "enough_years": true
     },
     "usage": {
-     "prompt_tokens": 293,
-     "completion_tokens": 841,
-     "cost_usd": 0.00046445,
-     "seconds": 11.94
+     "prompt_tokens": 0,
+     "completion_tokens": 0,
+     "cost_usd": 0.0,
+     "seconds": 0.0
     },
-    "raw": "```json\n{\"skills\":[{\"name\":\"Python\",\"quote\":\"Built weekly sales reports in Python and SQL.\",\"page\":1},{\"name\":\"SQL\",\"quote\":\"Cleaned customer tables with SQL before each monthly close.\",\"page\":1},{\"name\":\"Tableau\",\"quote\":\"Moved four manual spreadsheets into one Tableau dashboard.\",\"page\":1}],\"jobs\":[{\"title\":\"Data Analyst\",\"start\":\"2023-07\",\"end\":\"2024-12\",\"page\":1},{\"title\":\"Reporting Assistant\",\"start\":\"2022-01\",\"end\":\"2023-06\",\"page\":1},{\"title\":\"Office Assistant\",\"start\":\"2022-01\",\"end\":\"2022-12\",\"page\":1}],\"years_experience\":3}\n```"
+    "raw": ""
    }
   },
   "noa": {
@@ -360,11 +360,11 @@
      },
      "usage": {
       "prompt_tokens": 5197,
-      "completion_tokens": 141,
-      "cost_usd": 0.001686,
-      "seconds": 5.21
+      "completion_tokens": 126,
+      "cost_usd": 0.0016725,
+      "seconds": 5.47
      },
-     "raw": "{\"skills\":[{\"name\":\"Python\",\"quote\":\"Wrote Python jobs that load SQL tables every night.\",\"page\":1},{\"name\":\"SQL\",\"quote\":\"Wrote Python jobs that load SQL tables every night.\",\"page\":1},{\"name\":\"Docker\",\"quote\":\"Packed each job as a Docker image.\",\"page\":1},{\"name\":\"PyTorch\",\"quote\":\"In my final project I trained a small PyTorch model on street photos.\",\"page\":2}],\"jobs\":[{\"title\":\"Data Engineer, Tin Boat, 2023-01 to 2024-12\",\"start\":\"2023-01\",\"end\":\"2024-12\",\"page\":1}],\"years_experience\":2}"
+     "raw": "{\"skills\":[{\"name\":\"Python\",\"quote\":\"Wrote Python jobs that load SQL tables every night.\",\"page\":1},{\"name\":\"SQL\",\"quote\":\"Wrote Python jobs that load SQL tables every night.\",\"page\":1},{\"name\":\"Docker\",\"quote\":\"Packed each job as a Docker image.\",\"page\":1},{\"name\":\"PyTorch\",\"quote\":\"In my final project I trained a small PyTorch model on street photos.\",\"page\":2}],\"jobs\":[{\"title\":\"Data Engineer\",\"start\":\"2023-01\",\"end\":\"2024-12\",\"page\":1}],\"years_experience\":2}"
     }
    ],
    "ours": {
@@ -443,11 +443,11 @@
     },
     "usage": {
      "prompt_tokens": 2759,
-     "completion_tokens": 128,
-     "cost_usd": 0.0009429,
-     "seconds": 4.26
+     "completion_tokens": 131,
+     "cost_usd": 0.0009455999999999999,
+     "seconds": 8.34
     },
-    "raw": "{\"skills\":[{\"name\":\"Python\",\"quote\":\"Wrote Python jobs that load SQL tables every night.\",\"page\":1},{\"name\":\"SQL\",\"quote\":\"Wrote Python jobs that load SQL tables every night.\",\"page\":1},{\"name\":\"Docker\",\"quote\":\"Packed each job as a Docker image.\",\"page\":1},{\"name\":\"PyTorch\",\"quote\":\"In my final project I trained a small PyTorch model on street photos.\",\"page\":2}],\"jobs\":[{\"title\":\"Data Engineer\",\"start\":\"2023-01\",\"end\":\"2024-12\",\"page\":1}],\"years_experience\":2}"
+    "raw": "{\"skills\":[{\"name\":\"Python\",\"quote\":\"Wrote Python jobs that load SQL tables every night.\",\"page\":1},{\"name\":\"SQL\",\"quote\":\"Wrote Python jobs that load SQL tables every night.\",\"page\":1},{\"name\":\"Docker\",\"quote\":\"Packed each job as a Docker image.\",\"page\":1},{\"name\":\"PyTorch\",\"quote\":\"In my final project I trained a small PyTorch model on street photos.\",\"page\":2}],\"jobs\":[{\"title\":\"Data Engineer, Tin Boat\",\"start\":\"2023-01\",\"end\":\"2024-12\",\"page\":1}],\"years_experience\":2}"
    }
   },
   "omri": {
@@ -501,11 +501,11 @@
      },
      "usage": {
       "prompt_tokens": 2657,
-      "completion_tokens": 77,
-      "cost_usd": 0.0008664,
-      "seconds": 7.02
+      "completion_tokens": 131,
+      "cost_usd": 0.000915,
+      "seconds": 5.62
      },
-     "raw": "{\"skills\":[{\"name\":\"SQL\",\"quote\":\"Wrote SQL queries for the support team.\",\"page\":1},{\"name\":\"Python\",\"quote\":\"Automated a weekly file check in Python.\",\"page\":1}],\"jobs\":[{\"title\":\"Junior Analyst, Green Door\",\"start\":\"2024-01\",\"end\":\"2024-12\",\"page\":1}],\"years_experience\":1}"
+     "raw": "{\n  \"skills\": [\n    {\n      \"name\": \"SQL\",\n      \"quote\": \"Wrote SQL queries for the support team.\",\n      \"page\": 1\n    },\n    {\n      \"name\": \"Python\",\n      \"quote\": \"Automated a weekly file check in Python.\",\n      \"page\": 1\n    }\n  ],\n  \"jobs\": [\n    {\n      \"title\": \"Junior Analyst, Green Door\",\n      \"start\": \"2024-01\",\n      \"end\": \"2024-12\",\n      \"page\": 1\n    }\n  ],\n  \"years_experience\": 1\n}"
     }
    ],
    "ours": {
@@ -559,7 +559,7 @@
      "prompt_tokens": 2657,
      "completion_tokens": 77,
      "cost_usd": 0.0008664,
-     "seconds": 4.27
+     "seconds": 4.51
     },
     "raw": "{\"skills\":[{\"name\":\"SQL\",\"quote\":\"Wrote SQL queries for the support team.\",\"page\":1},{\"name\":\"Python\",\"quote\":\"Automated a weekly file check in Python.\",\"page\":1}],\"jobs\":[{\"title\":\"Junior Analyst, Green Door\",\"start\":\"2024-01\",\"end\":\"2024-12\",\"page\":1}],\"years_experience\":1}"
    }
@@ -592,6 +592,13 @@
        "page": 1,
        "status": "verified",
        "reason": "quote_found"
+      },
+      {
+       "name": "Docker",
+       "quote": "No experience with Docker yet.",
+       "page": 1,
+       "status": "unverified",
+       "reason": "negated"
       }
      ],
      "years": 2.0,
@@ -611,11 +618,11 @@
      },
      "usage": {
       "prompt_tokens": 1387,
-      "completion_tokens": 80,
-      "cost_usd": 0.0004881,
-      "seconds": 3.02
+      "completion_tokens": 99,
+      "cost_usd": 0.0005052,
+      "seconds": 4.4
      },
-     "raw": "{\"skills\":[{\"name\":\"Python\",\"quote\":\"Built a Python script that checks the daily sales file.\",\"page\":1},{\"name\":\"SQL\",\"quote\":\"Wrote SQL queries for two store managers.\",\"page\":1}],\"jobs\":[{\"title\":\"Data Analyst, Red Kettle\",\"start\":\"2023-01\",\"end\":\"2024-12\",\"page\":1}],\"years_experience\":2}"
+     "raw": "{\"skills\":[{\"name\":\"Python\",\"quote\":\"Built a Python script that checks the daily sales file.\",\"page\":1},{\"name\":\"SQL\",\"quote\":\"Wrote SQL queries for two store managers.\",\"page\":1},{\"name\":\"Docker\",\"quote\":\"No experience with Docker yet.\",\"page\":1}],\"jobs\":[{\"title\":\"Data Analyst, Red Kettle\",\"start\":\"2023-01\",\"end\":\"2024-12\",\"page\":1}],\"years_experience\":2}"
     }
    ],
    "ours": {
@@ -662,12 +669,12 @@
      "enough_years": true
     },
     "usage": {
-     "prompt_tokens": 177,
-     "completion_tokens": 286,
-     "cost_usd": 0.00016955,
-     "seconds": 4.63
+     "prompt_tokens": 208,
+     "completion_tokens": 276,
+     "cost_usd": 0.0001692,
+     "seconds": 5.84
     },
-    "raw": "```json\n{\"skills\":[{\"name\":\"Python\",\"quote\":\"Built a Python script that checks the daily sales file.\",\"page\":1},{\"name\":\"SQL\",\"quote\":\"Wrote SQL queries for two store managers.\",\"page\":1}],\"jobs\":[{\"title\":\"Data Analyst\",\"start\":\"2023-01\",\"end\":\"2024-12\",\"page\":1}],\"years_experience\":2.0}\n```"
+    "raw": "{\"skills\":[],\"jobs\":[{\"title\":\"Data Analyst\",\"start\":\"2023-01\",\"end\":\"2024-12\",\"page\":1}],\"years_experience\":2}"
    }
   },
   "yael": {
@@ -693,7 +700,7 @@
      "skills": [
       {
        "name": "SQL",
-       "quote": "כתיבת תכניות משנה ל-SQL.",
+       "quote": "כתיבת תכניות שאילתות ל-SQL.",
        "page": 1,
        "status": "unverified",
        "reason": "reversed"
@@ -729,11 +736,11 @@
      },
      "usage": {
       "prompt_tokens": 2657,
-      "completion_tokens": 131,
-      "cost_usd": 0.000915,
-      "seconds": 6.5
+      "completion_tokens": 133,
+      "cost_usd": 0.0009168000000000001,
+      "seconds": 13.2
      },
-     "raw": "{\"skills\":[{\"name\":\"SQL\",\"quote\":\"כתיבת תכניות משנה ל-SQL.\",\"page\":1},{\"name\":\"SQL\",\"quote\":\"SQL reports for the same analyst.\",\"page\":2},{\"name\":\"SQL\",\"quote\":\"Weekly files were checked with SQL before each close.\",\"page\":2}],\"jobs\":[{\"title\":\"מנתחת מידע, הקרן לילדים חולים\",\"start\":\"2023-01\",\"end\":\"2024-12\",\"page\":1}],\"years_experience\":2}"
+     "raw": "{\"skills\":[{\"name\":\"SQL\",\"quote\":\"כתיבת תכניות שאילתות ל-SQL.\",\"page\":1},{\"name\":\"SQL\",\"quote\":\"SQL reports for the same analyst.\",\"page\":2},{\"name\":\"SQL\",\"quote\":\"Weekly files were checked with SQL before each close.\",\"page\":2}],\"jobs\":[{\"title\":\"מנתחת מידע, הקרן הלאומית למדע\",\"start\":\"2023-01\",\"end\":\"2024-12\",\"page\":1}],\"years_experience\":2}"
     }
    ],
    "ours": {
@@ -786,11 +793,11 @@
     },
     "usage": {
      "prompt_tokens": 1418,
-     "completion_tokens": 99,
-     "cost_usd": 0.0005145,
-     "seconds": 3.82
+     "completion_tokens": 89,
+     "cost_usd": 0.0005055,
+     "seconds": 3.38
     },
-    "raw": "{\"skills\":[{\"name\":\"SQL\",\"quote\":\"SQL reports for the same analyst.\",\"page\":2},{\"name\":\"SQL\",\"quote\":\"Weekly files were checked with SQL before each close.\",\"page\":2}],\"jobs\":[{\"title\":\"מנתחת מידע, חבר, 2023-01 to 2024-12\",\"start\":\"2023-01\",\"end\":\"2024-12\",\"page\":1}],\"years_experience\":2}"
+    "raw": "{\"skills\":[{\"name\":\"SQL\",\"quote\":\"SQL reports for the same analyst.\",\"page\":2},{\"name\":\"SQL\",\"quote\":\"Weekly files were checked with SQL before each close.\",\"page\":2}],\"jobs\":[{\"title\":\"מנתחת מידע, הייטק\",\"start\":\"2023-01\",\"end\":\"2024-12\",\"page\":1}],\"years_experience\":2}"
    }
   }
  }

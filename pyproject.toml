@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "llm-finops-gatekeeper"
 version = "0.2.0"
-description = "AI job posting filter: CPU senior gate and tiered local/cloud LLM extraction with FinOps metrics."
+description = "Before you apply: check one resume against one job. Every claim needs a receipt from the file."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }

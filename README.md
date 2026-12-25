@@ -15,7 +15,7 @@
 
 ## מה נמדד
 
-חמש דמויות מומצאות. ארבע הראשונות הוקלטו ב-24.12.2026. יעל הוקלטה ב-25.12.2026. טקסט: `glm-5.3-flash`. תמונה: `glm-4.6v`.
+חמש דמויות מומצאות. ההקלטה הנוכחית היא מ-25.12.2026. טקסט: `glm-5.3-flash`. תמונה: `glm-4.6v`.
 
 | | פייפליין רגיל | עם הכלים |
 | --- | --- | --- |
@@ -25,11 +25,12 @@
 | רון, טקסט נסתר | הדרישות לא מתקיימות | חסרה קבלה, והתרעה |
 | יעל, עברית הפוכה | תלוי בתשובת המודל | העמוד העברי עובר לבדיקה |
 
-- **דנה:** ה-AI טעה במספר השנים ב-3 מתוך 3 הרצות. לוח השנה מתקן את שלושתן. הסף של 3 שנים נבחר כדי להמחיש.
+- **דנה:** ה-AI טעה במספר השנים ב-3 מתוך 3 הרצות. לוח השנה מתקן את שלושתן. הסף של 3 שנים נבחר כדי להמחיש. במסלול שלנו הקוד סוגר את הקובץ בלי קריאה למודל.
 - **בנק טענות:** 24 טענות ב-`data/claims.csv`, ננעלו לפני התיקון. הגרסה הקודמת אישרה 5 מתוך 12 השקריות. עכשיו 0 מתוך 12.
 - **המחיר:** 3 מתוך 12 הטענות הנכונות לא קיבלו קבלה.
-- **עלות וזמן בהקלטה של 24.12:** כ-39% פחות עלות, שברי סנט. המסלול עם הקבלות היה איטי יותר, 25 שניות מול 20.
-- **שער לפני המודל:** על טקסט נקי הקוד סוגר דרישה רק עם שורה מלאה ובלי שלילה. אם הכל נסגר, אין קריאה למודל. זה רץ בהעלאה חיה. הדוגמאות הישנות במסך עדיין מההקלטה הקודמת.
+- **עלות וזמן בהקלטה של 25.12:** בארבע הדוגמאות הראשונות כ-51% פחות עלות, שברי סנט. הזמן היה 18.7 שניות מול 20.6. דנה לבדה נסגרת בקוד.
+- **שער לפני המודל:** על טקסט נקי הקוד סוגר דרישה רק עם שורה מלאה ובלי שלילה. אם הכל נסגר, אין קריאה למודל. כרטיס דנה במסך מראה את זה.
+- **קריאת משרה:** הרצה חיה אחת מול Z.AI על מודעה עם Python, SQL, Tableau ו-3 שנים החזירה את ארבע הדרישות. זו בדיקה אחת, לא מדגם.
 
 זה לא מדגם שוק. קורות חיים אמיתיים עוד לא נמדדו.
 
@@ -79,11 +80,11 @@ A receipt proves the file says it. It does not prove it is true.
 
 **For engineers:** model output is untrusted input. Deterministic checks validate it against the source document: quote matching, a union of worked months, a pixel contrast check for hidden text, and per-page routing between text and vision. Each requirement ends as `proven`, `person` or `missing`.
 
-**Measured** on invented candidates. The first four were recorded on 24.12.2026:
+**Measured** on invented candidates. The current recording is from 25.12.2026:
 
-- The vision model got Dana's years wrong in 3 of 3 runs. The calendar fixes all three, and the answer flips. The 3-year threshold was chosen to illustrate this.
+- The vision model got Dana's years wrong in 3 of 3 runs. The calendar fixes all three, and the answer flips. The 3-year threshold was chosen to illustrate this. On our path, code closes Dana's file with no model call.
 - 24 claims were locked before the fix. The previous version approved 5 of the 12 false ones. Now 0 of 12. The price: 3 of the 12 true ones get no receipt.
-- About 39% lower cost, in fractions of a cent, and slower: 25 s against 20 s.
+- On the first four samples, about 51% lower cost, in fractions of a cent. Time was 18.7 s against 20.6 s.
 
 This is not a market sample. Real resumes have not been measured.
 

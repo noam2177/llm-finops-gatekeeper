@@ -53,8 +53,8 @@
 ### מגבלות
 
 - כל הדמויות מומצאות. קורות חיים אמיתיים לא נמדדו.
-- הדוגמאות הישנות במסך עדיין מההקלטה של 24.12. שער הסגירה בקוד רץ בהעלאה חיה.
-- קריאת המשרה נבדקה מול מודל מזויף בלבד. מול המודל האמיתי היא עוד לא נמדדה.
+- ההקלטה במסך היא מ-25.12.2026. אצל דנה הקוד סוגר את הקובץ בלי קריאה למודל.
+- קריאת משרה נבדקה פעם אחת מול Z.AI, על מודעה אחת. זו לא מדידת דיוק.
 - אין זיהוי של מילים נרדפות: Postgres ו-PostgreSQL הם שני דברים.
 - שלילה שמתפרסת על שתי שורות לא תיתפס.
 - טקסט נסתר מאחורי תמונה לא ייתפס.
@@ -87,8 +87,8 @@ Requirements need a receipt too: a skill must appear in the ad as a whole word, 
 ### Limits
 
 - Every person in the samples is invented. Real resumes were not measured.
-- The older sample cards still use the 24.12 recording. The code-first gate runs on a live upload.
-- Reading a job ad was tested with a fake model only, not yet with the live one.
+- The sample cards use the 25.12.2026 recording. On Dana, code closes the file with no model call.
+- Reading a job ad was checked once against Z.AI, on one ad. That is not an accuracy measurement.
 - No synonyms: Postgres and PostgreSQL are two things.
 - A negation split over two lines is missed, and so is hidden text behind an image.
 - Email or phone inside an image on a page is not masked.

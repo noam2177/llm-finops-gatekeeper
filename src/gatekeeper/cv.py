@@ -211,7 +211,7 @@ def run(
 
 
 def record(path: Path) -> None:
-    """Record the four stories once. The first run without checks is the one on the screen."""
+    """Record the five stories once. The first run without checks is the one on the screen."""
     from gatekeeper.cv_samples import STORIES, build
 
     stories = {}
