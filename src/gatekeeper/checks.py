@@ -123,6 +123,77 @@ def _months(job: Job, pages: list[Page], today: date) -> set[int]:
     return set(range(start.year * 12 + start.month, end.year * 12 + end.month + 1))
 
 
+_RANGE = re.compile(r"(20\d\d)-(0[1-9]|1[0-2])\s*(?:to|-|–|עד)\s*(20\d\d)-(0[1-9]|1[0-2])")
+
+
+def _line_receipt(skill: str, pages: list[Page]) -> dict | None:
+    """A skill closes in code only with a full visible line and no negation."""
+    for page in pages:
+        if page.route != "text":
+            continue
+        for line in page.text.splitlines():
+            if not mentions(skill, line):
+                continue
+            if _NEGATED.search(_norm(line)):
+                return None
+            return {
+                "name": skill,
+                "quote": line.strip(),
+                "page": page.number,
+                "status": "verified",
+                "reason": "quote_found",
+            }
+    return None
+
+
+def _range_months(pages: list[Page]) -> set[int]:
+    months: set[int] = set()
+    for page in pages:
+        if page.route != "text":
+            continue
+        for start_y, start_m, end_y, end_m in _RANGE.findall(page.text):
+            start = int(start_y) * 12 + int(start_m)
+            end = int(end_y) * 12 + int(end_m)
+            if end >= start:
+                months |= set(range(start, end + 1))
+    return months
+
+
+def close_from_text(pages: list[Page], jd: dict) -> dict | None:
+    """Close a clean text file in code. None means the model still has to look."""
+    if not pages or any(page.route != "text" for page in pages):
+        return None
+    skills = []
+    for skill in jd["skills"]:
+        receipt = _line_receipt(skill, pages)
+        if receipt is None:
+            return None
+        skills.append(receipt)
+    months = _range_months(pages)
+    if jd.get("min_years") and not months:
+        return None
+    years = round(len(months) / 12, 1)
+    return {
+        "skills": skills,
+        "years": years,
+        "years_to_check": False,
+        "claimed_years": None,
+        "years_corrected": False,
+    }
+
+
+def remainder_note(pages: list[Page], jd: dict) -> str:
+    found = [skill for skill in jd["skills"] if _line_receipt(skill, pages)]
+    missing = [skill for skill in jd["skills"] if skill not in found]
+    return (
+        "Already found in the file, do not invent these: "
+        + (", ".join(found) or "none")
+        + ". Extract only these remaining skills if present: "
+        + (", ".join(missing) or "none")
+        + ". Still extract jobs and years_experience."
+    )
+
+
 def check(raw: str, pages: list[Page], today: date) -> dict:
     data = Candidate.model_validate(_json_value(raw))
     months: set[int] = set()

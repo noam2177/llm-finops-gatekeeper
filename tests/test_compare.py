@@ -7,7 +7,7 @@ import copy
 from gatekeeper.compare import compare, impact
 from gatekeeper.cv import run
 from gatekeeper.cv_samples import build
-from tests.test_cv import JD, SQL_OK, TODAY, FakeModel, answer, job, skill
+from tests.test_cv import JD, MODEL_JD, SQL_OK, TODAY, FakeModel, answer, job, skill
 
 PYTHON_OK = skill("Python", "Built weekly sales reports in Python and SQL.")
 TABLEAU_OK = skill("Tableau", "Moved four manual spreadsheets into one Tableau dashboard.")
@@ -16,7 +16,7 @@ JOBS = [job("Data Analyst", "2023-07", "2024-12"), job("Reporting Assistant", "2
 
 
 def _run(raw: str, packet: str = "clean", **kwargs: bool) -> dict:
-    return run(build(packet), FakeModel(raw, raw), JD, today=TODAY, **kwargs)
+    return run(build(packet), FakeModel(raw, raw), MODEL_JD, today=TODAY, **kwargs)
 
 
 def _pair(raw: str, packet: str = "clean") -> tuple[dict, dict]:
@@ -28,11 +28,13 @@ def _rows(result: dict) -> dict[str, dict]:
 
 
 def test_a_claim_without_a_receipt_counts_only_on_the_ai_side() -> None:
-    result = compare(*_pair(answer([SQL_OK, PYTHON_OK, FAKE_TABLEAU], JOBS, 3)), JD)
-    assert result["groups"]["ai_only"] == ["Tableau"]
-    assert "Tableau" not in result["groups"]["both"]
+    fake = skill("Kafka", "Ten years of Kafka at a bank.")
+    needs = {**JD, "skills": [*JD["skills"], "Kafka"]}
+    result = compare(*_pair(answer([SQL_OK, PYTHON_OK, TABLEAU_OK, fake], JOBS, 3)), needs)
+    assert result["groups"]["ai_only"] == ["Kafka"]
+    assert "Kafka" not in result["groups"]["both"]
     assert (result["without"], result["ours"]) == ("match", "gap")
-    assert _rows(result)["Tableau"]["reason"] == "no_quote"
+    assert _rows(result)["Kafka"]["ours"] == "missing"
 
 
 def test_everything_proven_is_a_match() -> None:

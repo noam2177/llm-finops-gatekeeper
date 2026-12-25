@@ -9,7 +9,7 @@ import pytest
 
 from gatekeeper.cv import ModelError, Page, Reply, check, read_job, read_pages, run
 from gatekeeper.cv_samples import build
-from tests.test_cv import CLEAN_OK, JD, TODAY, FakeModel, answer, job, skill
+from tests.test_cv import CLEAN_OK, JD, MODEL_JD, TODAY, FakeModel, answer, job, skill
 
 
 def _first(packet: str, claim: dict) -> dict:
@@ -139,7 +139,7 @@ def test_a_stuck_text_route_still_stops_after_two_calls(monkeypatch: pytest.Monk
 
     monkeypatch.setattr("gatekeeper.cv.read_pages", stuck)
     model = FakeModel("not json", "not json", "not json")
-    result = run(b"%PDF", model, JD, today=TODAY)
+    result = run(b"%PDF", model, MODEL_JD, today=TODAY)
     assert len(model.calls) == 2
     assert result["status"] == "abstain"
 
@@ -153,11 +153,11 @@ def test_a_repeated_line_does_not_trap_the_quote_check() -> None:
 
 def test_a_model_failure_is_not_an_empty_candidate() -> None:
     down = FakeModel(ModelError("timeout"), ModelError("timeout"))
-    assert run(build("clean"), down, JD, today=TODAY)["error"] == "model_error"
+    assert run(build("clean"), down, MODEL_JD, today=TODAY)["error"] == "model_error"
     garbage = FakeModel("not json", "not json")
-    assert run(build("clean"), garbage, JD, today=TODAY)["error"] == "bad_answer"
+    assert run(build("clean"), garbage, MODEL_JD, today=TODAY)["error"] == "bad_answer"
     recovered = FakeModel(ModelError("timeout"), CLEAN_OK)
-    assert run(build("clean"), recovered, JD, today=TODAY)["error"] is None
+    assert run(build("clean"), recovered, MODEL_JD, today=TODAY)["error"] is None
 
 
 def test_nothing_to_read_means_no_call() -> None:

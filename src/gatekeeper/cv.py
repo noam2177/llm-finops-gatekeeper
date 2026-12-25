@@ -25,11 +25,14 @@ from gatekeeper.checks import (
     Job,
     JobAd,
     Skill,
+    _line_receipt,
     _spans_lines,
     check,
     claims,
+    close_from_text,
     mentions,
     read_job,
+    remainder_note,
 )
 from gatekeeper.model import (
     JOB_PROMPT,
@@ -79,6 +82,7 @@ __all__ = [
     "call_model",
     "check",
     "claims",
+    "close_from_text",
     "mentions",
     "read_job",
     "read_pages",
@@ -115,6 +119,25 @@ def _empty() -> dict:
     }
 
 
+def _merge_code_skills(report: dict, pages: list, jd: dict) -> dict:
+    """Keep a code receipt when the remainder answer left that skill out."""
+    verified = {
+        item["name"].casefold() for item in report["skills"] if item["status"] == "verified"
+    }
+    kept = [
+        item
+        for item in report["skills"]
+        if item["status"] == "verified"
+        or item["name"].casefold() not in {skill.casefold() for skill in jd["skills"]}
+    ]
+    extra = []
+    for skill in jd["skills"]:
+        receipt = _line_receipt(skill, pages)
+        if receipt and skill.casefold() not in verified:
+            extra.append(receipt)
+    return {**report, "skills": [*kept, *extra]}
+
+
 def run(
     pdf: bytes,
     call: Callable[[str, list[dict]], Reply],
@@ -130,12 +153,18 @@ def run(
     usage = {"prompt_tokens": 0, "completion_tokens": 0, "cost_usd": 0.0}
     report, raw, escalated, error = None, "", False, "nothing_to_read"
     calls = 0
-    while calls < MAX_CALLS and any(page.route != "withheld" for page in pages):
+    closed = None if force_vlm else close_from_text(pages, jd)
+    if closed:
+        report, error = closed, None
+    while not closed and calls < MAX_CALLS and any(page.route != "withheld" for page in pages):
         calls += 1
         kind = "vision" if any(page.route == "vlm" for page in pages) else "text"
         raw, error = "", None
         try:
-            reply = call(kind, build_content(pages))
+            content = build_content(pages)
+            if kind == "text" and not force_vlm:
+                content = [{"type": "text", "text": remainder_note(pages, jd)}, *content]
+            reply = call(kind, content)
             raw = reply.text
             usage["prompt_tokens"] += reply.prompt_tokens
             usage["completion_tokens"] += reply.completion_tokens
@@ -144,6 +173,8 @@ def run(
                 reply.prompt_tokens * price[0] + reply.completion_tokens * price[1]
             ) / 1e6
             report = check(raw, pages, today)
+            if kind == "text" and not force_vlm:
+                report = _merge_code_skills(report, pages, jd)
             unused = not report["years"] and all(
                 item["status"] == "blocked" for item in report["skills"]
             )

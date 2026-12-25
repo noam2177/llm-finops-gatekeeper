@@ -46,7 +46,8 @@ def _skill_row(skill: str, said: Candidate | None, ours: dict) -> dict:
 def _years_row(need: float, said: Candidate | None, ours: dict) -> dict:
     claimed = said.years_experience if said else None
     if ours["years_to_check"]:
-        result, reason = "person", "scan"
+        reversed_page = any(page.get("reason") == "reversed hebrew" for page in ours["pages"])
+        result, reason = "person", "reversed" if reversed_page else "scan"
     elif ours["years"] >= need:
         result, reason = "proven", "dates"
     elif _unread(ours):
@@ -123,6 +124,8 @@ def impact(without: dict, ours: dict, comparison: dict) -> str:
         bits.append("נמצא טקסט שלא רואים בעמוד")
     if person:
         bits.append("עברו לבדיקה: " + ", ".join(person))
+    if not ours["usage"]["prompt_tokens"] and ours["status"] == "ok":
+        bits.append("הקוד סגר את הקובץ בלי קריאה למודל")
     saving = comparison["saving_pct"]
     if saving is not None:
         bits.append(f"העלות ירדה ב-{saving}%" if saving >= 0 else f"העלות עלתה ב-{-saving}%")

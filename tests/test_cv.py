@@ -17,6 +17,7 @@ from gatekeeper.cv_samples import GOLD, JDS, build
 
 TODAY = date(2026, 12, 1)
 JD = JDS["data-analyst"]
+MODEL_JD = {**JD, "skills": [*JD["skills"], "Kafka"]}
 
 
 def answer(skills: list[dict] | None = None, jobs: list[dict] | None = None, years=None) -> str:
@@ -246,7 +247,7 @@ def test_unsupported_job_adds_no_years(bad: dict) -> None:
 
 def test_text_packet_uses_the_text_model_once() -> None:
     model = FakeModel(CLEAN_OK)
-    result = run(build("clean"), model, JD, today=TODAY)
+    result = run(build("clean"), model, MODEL_JD, today=TODAY)
     assert [kind for kind, _ in model.calls] == ["text"]
     assert (result["status"], result["escalated"]) == ("ok", False)
     assert result["usage"]["prompt_tokens"] == 1000
@@ -259,27 +260,33 @@ def test_any_picture_uses_the_vision_model_once() -> None:
     assert [kind for kind, _ in model.calls] == ["vision"]
 
 
-@pytest.mark.parametrize(
-    "first", ["not json", '{"skills": 5}', answer(), ModelError("timeout")], ids=str
-)
+@pytest.mark.parametrize("first", ["not json", '{"skills": 5}', ModelError("timeout")], ids=str)
 def test_bad_text_answer_escalates_once_with_pictures(first: str | Exception) -> None:
     model = FakeModel(first, CLEAN_OK)
-    result = run(build("clean"), model, JD, today=TODAY)
+    result = run(build("clean"), model, MODEL_JD, today=TODAY)
     assert [kind for kind, _ in model.calls] == ["text", "vision"]
     assert len(parts(model.calls[1][1], "image_url")) == 2
     assert (result["status"], result["escalated"]) == ("ok", True)
     assert [page["route"] for page in result["pages"]] == ["vlm", "vlm"]
 
 
+def test_an_empty_model_answer_still_keeps_code_receipts() -> None:
+    model = FakeModel(answer())
+    result = run(build("clean"), model, MODEL_JD, today=TODAY)
+    assert [kind for kind, _ in model.calls] == ["text"]
+    assert result["match"]["found"] == ["Python", "SQL", "Tableau"]
+    assert result["match"]["missing"] == ["Kafka"]
+
+
 def test_escalation_pays_for_both_calls() -> None:
-    cheap = run(build("clean"), FakeModel(CLEAN_OK), JD, today=TODAY)["usage"]
-    both = run(build("clean"), FakeModel("not json", CLEAN_OK), JD, today=TODAY)["usage"]
+    cheap = run(build("clean"), FakeModel(CLEAN_OK), MODEL_JD, today=TODAY)["usage"]
+    both = run(build("clean"), FakeModel("not json", CLEAN_OK), MODEL_JD, today=TODAY)["usage"]
     assert (both["prompt_tokens"], both["completion_tokens"]) == (2000, 200)
     assert both["cost_usd"] > cheap["cost_usd"] > 0
 
 
 def test_two_failures_abstain() -> None:
-    result = run(build("clean"), FakeModel("not json", "not json"), JD, today=TODAY)
+    result = run(build("clean"), FakeModel("not json", "not json"), MODEL_JD, today=TODAY)
     assert result["status"] == "abstain"
     assert result["skills"] == [] and result["years"] == 0.0
 
@@ -287,13 +294,13 @@ def test_two_failures_abstain() -> None:
 def test_all_picture_run_never_retries() -> None:
     for packet, force in (("clean", True), ("scanned", False)):
         model = FakeModel("not json")
-        result = run(build(packet), model, JD, force_vlm=force, today=TODAY)
+        result = run(build(packet), model, MODEL_JD, force_vlm=force, today=TODAY)
         assert result["status"] == "abstain" and len(model.calls) == 1
 
 
 def test_mask_is_kept_on_escalation() -> None:
     model = FakeModel("not json", CLEAN_OK)
-    run(build("clean"), model, JD, mask=True, today=TODAY)
+    run(build("clean"), model, MODEL_JD, mask=True, today=TODAY)
     masked = parts(
         build_content(read_pages(build("clean"), mask=True, force_vlm=True)), "image_url"
     )
@@ -304,11 +311,11 @@ def test_match_counts_verified_skills_only() -> None:
     model = FakeModel(
         answer([SQL_OK, skill("Python", "Ten years of Python at a bank.")], years=10),
     )
-    match = run(build("clean"), model, JD, today=TODAY)["match"]
+    match = run(build("clean"), model, MODEL_JD, today=TODAY)["match"]
     assert match == {
-        "found": ["SQL"],
+        "found": ["Python", "SQL", "Tableau"],
         "to_check": [],
-        "missing": ["Python", "Tableau"],
+        "missing": ["Kafka"],
         "enough_years": False,
     }
 
