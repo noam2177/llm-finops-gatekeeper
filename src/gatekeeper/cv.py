@@ -41,6 +41,7 @@ _NEGATED = re.compile(
     r"|(?<!\w)(?:לא|אין|ללא|בלי|מעולם)(?!\w)"
 )
 _YEAR_WORDS = {"שנה": 1, "שנתיים": 2, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5}
+MAX_CALLS = 2  # one text try, then one retry with pictures. Never more.
 MIN_TEXT = 40  # characters; a page with less has no usable text layer
 MIN_CONTRAST = 24  # of 255; a flatter area shows no letters
 DPI = 100
@@ -211,18 +212,27 @@ def mentions(name: str, text: str) -> bool:
     return bool(name) and re.search(pattern, _norm(text)) is not None
 
 
-def _spans_lines(quote: str, lines: list[str], first: bool = True) -> bool:
+def _spans_lines(
+    quote: str, lines: list[str], first: bool = True, seen: set[tuple[str, bool]] | None = None
+) -> bool:
     """The quote is one line, or the end of a line, then whole lines, then a line start.
 
     On a two-column page the lines of one column are not next to each other in the text.
+    ``seen`` stops the same remainder from being tried twice, so a repeated line cannot loop.
     """
+    seen = set() if seen is None else seen
+    key = (quote, first)
+    if not quote or key in seen:
+        return False
+    seen.add(key)
     if any(quote in line if first else line.startswith(quote) for line in lines):
         return True
     for line in lines:
         words = line.split()
         for start in range(len(words) if first else 1):
             piece = " ".join(words[start:]) + " "
-            if quote.startswith(piece) and _spans_lines(quote[len(piece) :], lines, False):
+            rest = quote[len(piece) :]
+            if rest != quote and quote.startswith(piece) and _spans_lines(rest, lines, False, seen):
                 return True
     return False
 
@@ -360,7 +370,9 @@ def run(
     pages = read_pages(pdf, mask=mask, force_vlm=force_vlm)
     usage = {"prompt_tokens": 0, "completion_tokens": 0, "cost_usd": 0.0}
     report, raw, escalated, error = None, "", False, "nothing_to_read"
-    while any(page.route != "withheld" for page in pages):
+    calls = 0
+    while calls < MAX_CALLS and any(page.route != "withheld" for page in pages):
+        calls += 1
         kind = "vision" if any(page.route == "vlm" for page in pages) else "text"
         raw, error = "", None
         try:
@@ -382,7 +394,7 @@ def run(
             report, error = None, "model_error"
         except ValueError:  # covers broken JSON and a wrong schema
             report, error = None, "bad_answer"
-        if report or all(page.route != "text" for page in pages):
+        if report or calls >= MAX_CALLS or all(page.route != "text" for page in pages):
             break
         pages, escalated = read_pages(pdf, mask=mask, force_vlm=True), True
     status = "ok" if report else "abstain"

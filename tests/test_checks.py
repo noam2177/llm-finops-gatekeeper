@@ -92,6 +92,26 @@ def test_years_from_a_scan_need_a_person() -> None:
 # --- the run -----------------------------------------------------------------------------
 
 
+def test_a_stuck_text_route_still_stops_after_two_calls(monkeypatch: pytest.MonkeyPatch) -> None:
+    """If routing kept saying text, the run must still stop. Two calls is the ceiling."""
+
+    def stuck(pdf: bytes, *, mask: bool = False, force_vlm: bool = False) -> list:
+        return [Page(1, "text", "stuck", "Built weekly sales reports in Python and SQL. " * 3)]
+
+    monkeypatch.setattr("gatekeeper.cv.read_pages", stuck)
+    model = FakeModel("not json", "not json", "not json")
+    result = run(b"%PDF", model, JD, today=TODAY)
+    assert len(model.calls) == 2
+    assert result["status"] == "abstain"
+
+
+def test_a_repeated_line_does_not_trap_the_quote_check() -> None:
+    from gatekeeper.cv import _spans_lines
+
+    assert _spans_lines("alpha beta gamma", ["alpha beta", "alpha beta", "gamma"]) is True
+    assert _spans_lines("alpha beta delta", ["alpha beta", "alpha beta"]) is False
+
+
 def test_a_model_failure_is_not_an_empty_candidate() -> None:
     down = FakeModel(ModelError("timeout"), ModelError("timeout"))
     assert run(build("clean"), down, JD, today=TODAY)["error"] == "model_error"

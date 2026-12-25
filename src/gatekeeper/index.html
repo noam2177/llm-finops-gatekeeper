@@ -10,14 +10,14 @@
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
     body { margin: 0; font: 16px/1.55 "Segoe UI", Arial, sans-serif; background: var(--paper); color: var(--ink); }
-    main { max-width: 760px; margin: 0 auto; padding: 32px 16px 56px; }
+    main { max-width: 820px; margin: 0 auto; padding: 28px 16px 56px; }
     h1 { margin: 0; font-size: clamp(30px, 7vw, 44px); line-height: 1.15; }
-    h2 { margin: 36px 0 10px; font-size: 20px; }
+    h2 { margin: 30px 0 10px; font-size: 20px; }
     p { margin: 8px 0; }
-    .lead { font-size: 18px; color: var(--soft); max-width: 54ch; }
+    .lead { font-size: 18px; color: var(--soft); max-width: 56ch; }
     .soft { color: var(--soft); font-size: 14px; }
     .row { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
-    button { font: inherit; border: 1px solid var(--line); border-radius: 999px; padding: 9px 18px; background: var(--card); color: var(--ink); cursor: pointer; }
+    button { font: inherit; border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; background: var(--card); color: var(--ink); cursor: pointer; }
     button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
     button.go { background: var(--ok); color: #fff; border-color: var(--ok); font-weight: 700; }
     button:disabled { opacity: .6; cursor: wait; }
@@ -25,23 +25,35 @@
     label { display: block; margin: 14px 0 4px; font-weight: 600; }
     input[type=file], textarea { width: 100%; font: inherit; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
     textarea { min-height: 96px; resize: vertical; }
+    .steps { display: grid; gap: 8px; margin: 22px 0 6px; padding: 0; list-style: none; counter-reset: step; }
+    .steps li { display: flex; gap: 10px; align-items: baseline; }
+    .steps li::before { counter-increment: step; content: counter(step); flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff; font-weight: 700; text-align: center; line-height: 26px; }
+    .people button { display: grid; text-align: right; border-radius: 14px; padding: 8px 14px; line-height: 1.3; }
+    .people small { color: var(--soft); font-size: 13px; }
+    .people button[aria-pressed="true"] small { color: #d9d4c8; }
+    .needs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .needs button { padding: 4px 12px; font-size: 15px; }
     .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .verdict { border-radius: 16px; padding: 16px; border: 1px solid var(--line); background: var(--card); }
     .verdict strong { display: block; font-size: clamp(19px, 5vw, 26px); line-height: 1.25; margin-top: 4px; }
     .match { background: var(--okb); color: var(--ok); }
     .person { background: var(--askb); color: var(--ask); }
     .gap, .none { background: var(--noneb); color: var(--none); }
+    .why { margin-top: 12px; padding: 12px 16px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); font-weight: 600; }
     .alert { background: var(--askb); color: var(--ask); border-radius: 12px; padding: 12px 16px; margin-top: 12px; overflow-wrap: anywhere; }
-    svg { display: block; width: 100%; max-width: 520px; margin: 0 auto; }
+    svg { display: block; width: 100%; max-width: 560px; margin: 0 auto; }
     svg text { font: 600 13px "Segoe UI", Arial, sans-serif; fill: var(--ink); text-anchor: middle; }
     svg .cap { font-size: 14px; font-weight: 700; }
-    .slip { background: var(--card); border: 1px solid var(--line); border-top: 3px dashed var(--line); padding: 12px 16px; margin-bottom: 10px; }
+    svg [data-pick] { cursor: pointer; }
+    svg [data-pick]:hover text, svg [data-pick].on text { text-decoration: underline; }
+    .slip { background: var(--card); border: 1px solid var(--line); border-top: 3px dashed var(--line); padding: 12px 16px; margin-bottom: 10px; scroll-margin-top: 12px; }
+    .slip.on { border-color: var(--ink); box-shadow: 0 0 0 2px var(--ink); }
     .slip header { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; justify-content: space-between; }
     .slip b { font-size: 17px; }
     .chip { border-radius: 999px; padding: 2px 12px; font-size: 14px; font-weight: 700; }
     .proven { background: var(--okb); color: var(--ok); }
     .missing { background: var(--noneb); color: var(--none); }
-    .quote { margin: 8px 0 0; font: 14px/1.5 Consolas, monospace; overflow-wrap: anywhere; }
+    .quote { margin: 8px 0 0; padding: 6px 10px; border-inline-start: 3px solid var(--ok); background: var(--paper); font: 14px/1.5 Consolas, monospace; overflow-wrap: anywhere; }
     details { margin-top: 32px; border-top: 1px solid var(--line); padding-top: 14px; }
     summary { cursor: pointer; font-weight: 700; }
     .wide { overflow-x: auto; }
@@ -53,13 +65,18 @@
   <main>
     <h1>כל טענה צריכה קבלה</h1>
     <p class="lead">AI קורא קורות חיים ואומר מה המועמד יודע. כאן כל טענה צריכה להראות איפה זה כתוב. מה שאי אפשר לבדוק עובר לאדם.</p>
+    <ol class="steps">
+      <li>בוחרים מועמד ומשרה, מדוגמה או משלך.</li>
+      <li>רואים מה ה-AI אמר, ומה מזה יש לו קבלה.</li>
+      <li>פותחים כל דרישה ורואים את השורה שממנה היא באה.</li>
+    </ol>
     <div class="row">
       <button type="button" id="tabSample" aria-pressed="true">דוגמה</button>
       <button type="button" id="tabMine" aria-pressed="false">מועמד ומשרה שלי</button>
     </div>
 
     <section id="sample">
-      <div class="row" id="people"></div>
+      <div class="row people" id="people"></div>
       <p id="lesson"></p>
       <p class="soft" id="note"></p>
     </section>
@@ -77,16 +94,20 @@
     <p id="status" role="status"></p>
 
     <section id="result" hidden>
-      <p id="needs"></p>
+      <h2 id="jobTitle"></h2>
+      <div class="needs" id="needs"></div>
       <div class="two">
         <div id="without"></div>
         <div id="ours"></div>
       </div>
+      <p class="why" id="why"></p>
       <div class="alert" id="hiddenWords" hidden></div>
       <h2>איפה זה חופף</h2>
+      <p class="soft">לוחצים על דרישה, כאן או למעלה, ורואים את הקבלה שלה.</p>
       <div id="circles"></div>
       <p id="toPerson"></p>
       <h2>הקבלות</h2>
+      <div class="row" id="filters"></div>
       <div id="slips"></div>
       <p class="soft">קבלה מוכיחה שזה כתוב במסמך. היא לא מוכיחה שזה נכון. המערכת לא פוסלת אף אחד.</p>
       <details>
@@ -117,7 +138,8 @@
       dates: "ספירת חודשים לפי התאריכים. חודש חופף נספר פעם אחת.",
     };
     const ROUTE = { text: "טקסט", vlm: "תמונה", withheld: "לא נשלח" };
-    let stories = [], recorded = null, current = 0;
+    const FILTERS = [["all", "הכול"], ["diff", "רק ההבדלים"], ["person", "לבדיקת אדם"]];
+    let stories = [], recorded = null, current = 0, shown = null, filter = "all", picked = "";
 
     function el(tag, text, cls) {
       const node = document.createElement(tag);
@@ -127,24 +149,58 @@
     }
     function svg(tag, attrs, text) {
       const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
-      Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, value));
+      Object.entries(attrs || {}).forEach(([key, value]) => node.setAttribute(key, value));
       if (text !== undefined) node.textContent = text;
       return node;
     }
-
     // Isolate every item, or a number next to English jumps to the wrong side.
     function list(items) { return items.map((item) => "\u2068" + item + "\u2069").join(", "); }
+    function differs(row) { return row.said !== (row.ours === "proven"); }
 
     function verdict(node, who, text, kind) {
       node.className = "verdict " + kind;
       node.replaceChildren(el("span", who), el("strong", text));
     }
 
+    function why(result) {
+      const rows = result.rows.filter(differs);
+      if (!rows.length) return "כאן הבדיקה לא שינתה את התשובה. כל מה שה-AI אמר קיבל קבלה.";
+      return "ההבדל: " + rows.map((row) => {
+        if (row.kind === "years" && row.said_value !== row.our_value) return "ה-AI אמר " + row.said_value + " שנות ניסיון, ולפי התאריכים יש " + row.our_value;
+        if (row.ours === "person") return "\u2068" + row.label + "\u2069 עובר לבדיקת אדם: " + WHY[row.reason].replace(/\.$/, "");
+        if (row.said) return "ה-AI אמר " + row.label + ", ואין לזה קבלה";
+        return row.label + " יש לו קבלה, וה-AI לא אמר אותו";
+      }).join(". ") + ".";
+    }
+
+    function pick(label) {
+      picked = picked === label ? "" : label;
+      document.querySelectorAll("[data-pick]").forEach((node) => node.classList.toggle("on", node.dataset.pick === picked));
+      document.querySelectorAll(".slip").forEach((node) => node.classList.toggle("on", node.dataset.label === picked));
+      if (picked) {
+        filter = "all";
+        drawSlips();
+        const slip = [...document.querySelectorAll(".slip")].find((node) => node.dataset.label === picked);
+        if (slip) slip.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+
+    function pickable(node, label) {
+      node.dataset.pick = label;
+      node.setAttribute("role", "button");
+      node.setAttribute("tabindex", "0");
+      node.addEventListener("click", () => pick(label));
+      node.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") { event.preventDefault(); pick(label); }
+      });
+      return node;
+    }
+
     function circles(groups) {
       const label = "ה-AI אמר ואין קבלה: " + (groups.ai_only.join(", ") || "כלום") +
         ". גם וגם: " + (groups.both.join(", ") || "כלום") +
         ". יש קבלה וה-AI לא אמר: " + (groups.receipt_only.join(", ") || "כלום");
-      const box = svg("svg", { viewBox: "0 0 360 246", role: "img", "aria-label": label });
+      const box = svg("svg", { viewBox: "0 0 360 246", role: "group", "aria-label": label });
       box.append(
         svg("circle", { cx: 236, cy: 136, r: 106, fill: "#8b8f98", "fill-opacity": .22, stroke: "#565c66", "stroke-width": 2 }),
         svg("circle", { cx: 124, cy: 136, r: 106, fill: "#1d6b47", "fill-opacity": .2, stroke: "#1d6b47", "stroke-width": 2 }),
@@ -152,18 +208,22 @@
         svg("text", { x: 98, y: 18, class: "cap" }, "מה שיש לו קבלה"),
       );
       [[groups.ai_only, 286], [groups.both, 180], [groups.receipt_only, 74]].forEach(([items, x]) => {
-        const shown = items.length > 6 ? [...items.slice(0, 5), "ועוד " + (items.length - 5)] : items;
-        shown.forEach((item, i) => {
-          const y = 141 + (i - (shown.length - 1) / 2) * 24;
+        const shownItems = items.length > 6 ? items.slice(0, 5) : items;
+        shownItems.forEach((item, i) => {
+          const y = 141 + (i - (shownItems.length - 1) / 2) * 24;
           const short = item.length > 14 ? item.slice(0, 13) + "…" : item;
-          box.append(svg("text", { x, y }, short));
+          const hit = pickable(svg("g"), item);
+          hit.append(svg("text", { x, y }, short));
+          box.append(hit);
         });
+        if (items.length > 6) box.append(svg("text", { x, y: 141 + 3 * 24 }, "ועוד " + (items.length - 5)));
       });
       $("circles").replaceChildren(box);
     }
 
     function slip(row) {
       const node = el("article", undefined, "slip");
+      node.dataset.label = row.label;
       const head = el("header");
       head.append(el("b", row.label), el("span", CHIP[row.ours], "chip " + row.ours));
       node.append(head);
@@ -180,6 +240,14 @@
       }
       node.append(el("p", WHY[row.reason], "soft"));
       return node;
+    }
+
+    function drawSlips() {
+      const rows = shown.comparison.rows.filter((row) =>
+        filter === "all" || (filter === "diff" && differs(row)) || (filter === "person" && row.ours === "person"));
+      [...$("filters").children].forEach((button) => button.setAttribute("aria-pressed", button.dataset.filter === filter));
+      $("slips").replaceChildren(...(rows.length ? rows.map(slip) : [el("p", "אין כאן דרישות כאלה.", "soft")]));
+      document.querySelectorAll(".slip").forEach((node) => node.classList.toggle("on", node.dataset.label === picked));
     }
 
     function lid(data) {
@@ -208,17 +276,26 @@
     }
 
     function show(data) {
+      shown = data;
+      picked = "";
+      filter = data.comparison.rows.some(differs) ? "diff" : "all";
       const result = data.comparison;
-      const needs = list(result.rows.map((row) => row.label));
-      $("needs").textContent = "המשרה: " + list([data.job.title || "בלי שם"]) + ". הדרישות: " + needs + ".";
+      $("jobTitle").textContent = "המשרה: " + (data.job.title || "בלי שם");
+      $("needs").replaceChildren(el("span", "הדרישות:", "soft"), ...result.rows.map((row) => {
+        const chip = pickable(el("button", row.label, "chip " + row.ours), row.label);
+        chip.type = "button";
+        chip.title = CHIP[row.ours];
+        return chip;
+      }));
       verdict($("without"), "בלי בדיקה", WITHOUT[result.without], "verdict");
       verdict($("ours"), "עם קבלות", OURS[result.ours], result.ours);
+      $("why").textContent = why(result);
       $("hiddenWords").hidden = !result.hidden.length;
       $("hiddenWords").textContent = "בקובץ יש טקסט שלא רואים: ״" + result.hidden.join(" ") + "״. הוא לא נספר.";
       circles(result.groups);
       const person = result.groups.person;
       $("toPerson").textContent = person.length ? "עובר לאדם: " + list(person) + "." : "";
-      $("slips").replaceChildren(...result.rows.map(slip));
+      drawSlips();
       lid(data);
       $("result").hidden = false;
     }
@@ -248,6 +325,13 @@
       if (!mine && stories.length) showStory(current);
     }
 
+    FILTERS.forEach(([id, text]) => {
+      const button = el("button", text);
+      button.type = "button";
+      button.dataset.filter = id;
+      button.addEventListener("click", () => { filter = id; picked = ""; drawSlips(); });
+      $("filters").append(button);
+    });
     $("tabSample").addEventListener("click", () => tab(false));
     $("tabMine").addEventListener("click", () => tab(true));
     $("mine").addEventListener("submit", async (event) => {
@@ -266,6 +350,7 @@
         if (response.ok) {
           $("source").textContent = "הרצה חיה על הקובץ שהעלית.";
           show(data);
+          $("result").scrollIntoView({ behavior: "smooth" });
         }
       } catch {
         $("status").textContent = "אין חיבור לשרת. אפשר לנסות שוב.";
@@ -277,8 +362,9 @@
       recorded = data;
       stories = data.stories;
       stories.forEach((story, i) => {
-        const button = el("button", story.person);
+        const button = el("button");
         button.type = "button";
+        button.append(el("span", story.person), el("small", story.job.title));
         button.addEventListener("click", () => showStory(i));
         $("people").append(button);
       });

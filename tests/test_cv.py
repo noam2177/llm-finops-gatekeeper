@@ -342,6 +342,7 @@ def test_call_model_reads_text_and_tokens(monkeypatch: pytest.MonkeyPatch) -> No
     assert call_model("text", content) == Reply(text="{}", prompt_tokens=7, completion_tokens=3)
     assert sent["url"].endswith("/chat/completions")
     assert sent["json"]["messages"][-1] == {"role": "user", "content": content}
+    assert sent["timeout"] == 180
 
 
 @pytest.mark.parametrize("status", [401, 429, 500])
@@ -349,6 +350,13 @@ def test_call_model_failure_is_a_model_error(monkeypatch: pytest.MonkeyPatch, st
     def post(url: str, **_kwargs: object) -> httpx.Response:
         return httpx.Response(status, text="no", request=httpx.Request("POST", url))
 
-    monkeypatch.setattr(httpx, "post", post)
+    posts = {"n": 0}
+
+    def counted(url: str, **kwargs: object) -> httpx.Response:
+        posts["n"] += 1
+        return post(url, **kwargs)
+
+    monkeypatch.setattr(httpx, "post", counted)
     with pytest.raises(ModelError):
         call_model("vision", [])
+    assert posts["n"] == 1

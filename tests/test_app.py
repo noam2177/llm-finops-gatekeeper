@@ -47,6 +47,22 @@ def test_home_page_never_builds_html_from_data() -> None:
     assert "innerHTML" not in response.text
 
 
+def test_screen_keeps_the_three_steps_and_the_filters() -> None:
+    html = client.get("/").text
+    for text in (
+        "כל טענה צריכה קבלה",
+        "בוחרים מועמד ומשרה",
+        "רק ההבדלים",
+        "לבדיקת אדם",
+        "מועמד ומשרה שלי",
+    ):
+        assert text in html
+    assert html.count("<h1") == 1
+    assert 'dir="rtl"' in html
+    assert "$(\"go\").disabled" in html
+    assert html.count('fetch("/api/samples")') == 1
+
+
 def test_sample_pdf_opens() -> None:
     assert client.get("/api/packet/clean").content.startswith(b"%PDF")
     assert client.get("/api/packet/nope").status_code == 404
