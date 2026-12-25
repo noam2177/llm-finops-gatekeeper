@@ -126,6 +126,10 @@
       <div class="row" id="filters"></div>
       <div id="slips"></div>
       <p class="soft">קבלה מוכיחה שזה כתוב במסמך. היא לא מוכיחה שזה נכון. המערכת לא פוסלת אף אחד.</p>
+      <h2>פסקת פנייה</h2>
+      <p class="soft">רק עובדות שיש להן קבלה. אם מופיע כישור בלי קבלה, הפסקה נחסמת.</p>
+      <p class="quote" id="outreach" dir="auto"></p>
+      <p class="alert" id="outreachBlock" hidden></p>
       <details>
         <summary>איך זה נבדק</summary>
         <h2>איפה זה חופף</h2>
@@ -324,6 +328,10 @@
         return chip;
       }));
       $("impact").textContent = data.impact;
+      const note = data.outreach || { text: "", ok: true, blocked: [] };
+      $("outreach").textContent = note.text;
+      $("outreachBlock").hidden = note.ok;
+      $("outreachBlock").textContent = note.ok ? "" : "הפסקה נחסמה. יש בה טענה בלי קבלה: " + list(note.blocked) + ".";
       verdict($("without"), "פייפליין רגיל", WITHOUT[result.without], "verdict");
       verdict($("ours"), "עם הכלים", OURS[result.ours], result.ours);
       $("why").textContent = why(result);

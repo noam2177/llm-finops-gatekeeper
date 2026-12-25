@@ -12,6 +12,7 @@ from fastapi.responses import FileResponse, Response
 from gatekeeper import cv
 from gatekeeper.compare import compare, impact
 from gatekeeper.cv_samples import GOLD, STORIES, build
+from gatekeeper.outreach import pack
 
 HERE = Path(__file__).parent
 MAX_JOB_CHARS = 20_000
@@ -78,6 +79,7 @@ def samples() -> dict:
                 "ours": ours,
                 "comparison": comparison,
                 "impact": impact(first, ours, comparison),
+                "outreach": pack(comparison, story["job"]),
                 "tries": {"wrong_years": sum(wrong), "of": len(wrong)},
             }
         )
@@ -115,4 +117,5 @@ def run_upload(
         "ours": ours,
         "comparison": comparison,
         "impact": impact(without, ours, comparison),
+        "outreach": pack(comparison, needs),
     }
