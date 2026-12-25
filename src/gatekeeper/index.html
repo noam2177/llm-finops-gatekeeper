@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>כל טענה צריכה קבלה</title>
+  <title>לפני הגשה</title>
   <style>
     :root { --paper:#f6f2e9; --card:#fffdf8; --ink:#22262e; --soft:#5d6470; --line:#ddd5c4;
       --ok:#1d6b47; --okb:#dff0e6; --ask:#8a5300; --askb:#fdeccd; --none:#565c66; --noneb:#e8e6e0; }
@@ -60,6 +60,13 @@
     .wide { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; margin: 10px 0; }
     th, td { text-align: right; padding: 7px 6px; border-bottom: 1px solid var(--line); font-size: 14px; vertical-align: top; }
+    .guide { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; margin: 18px 0; }
+    .guide h2 { margin: 0 0 8px; font-size: 18px; }
+    .guide ol { margin: 0; padding-inline-start: 22px; }
+    dialog { width: min(640px, calc(100% - 24px)); border: 1px solid var(--line); border-radius: 16px; padding: 20px 20px 12px; background: var(--card); color: var(--ink); }
+    dialog::backdrop { background: rgb(34 38 46 / .45); }
+    dialog h2 { margin-top: 0; }
+    dialog h3 { margin: 18px 0 6px; font-size: 16px; }
   </style>
 </head>
 <body>
@@ -71,9 +78,19 @@
       <li>רואים אילו דרישות יש להן קבלה, ומה השתנה מול פייפליין רגיל.</li>
       <li>פותחים דרישה ורואים את השורה שממנה היא באה.</li>
     </ol>
+    <div class="guide">
+      <h2>למגייס, 30 שניות</h2>
+      <ol>
+        <li>לחץ על דנה. תראה שה-AI אמר 2 שנות ניסיון, ולפי התאריכים יש 3.</li>
+        <li>לחץ על עומרי. עמוד סרוק לא מקבל קבלה. אדם צריך לבדוק.</li>
+        <li>לחץ על רון. מילה בלבן על לבן לא נספרת, והמערכת מתריעה.</li>
+      </ol>
+      <p class="soft">אחר כך אפשר לפתוח ״איך זה נבדק״, או ״על הפרויקט״ להסבר המלא.</p>
+    </div>
     <div class="row">
       <button type="button" id="tabSample" aria-pressed="true">דוגמה</button>
       <button type="button" id="tabMine" aria-pressed="false">הקובץ והמשרה שלי</button>
+      <button type="button" id="openAbout">על הפרויקט</button>
     </div>
 
     <section id="sample">
@@ -123,6 +140,21 @@
       </details>
     </section>
   </main>
+
+  <dialog id="about">
+    <h2>על הפרויקט</h2>
+    <p>ה-AI קורא קורות חיים וטוען טענות. כאן כל טענה צריכה קבלה מהמסמך. אין קבלה, היא לא נספרת. אי אפשר לבדוק, אדם מחליט.</p>
+    <h3>מה מיוחד כאן</h3>
+    <p>לא מודל גדול יותר. כלל קצר שאפשר לבדוק בעין. כמו בדיקת ספרת ביקורת במספר: הכלל פשוט, והוא תופס טעות. כאן הכלל הוא: הציטוט חייב להופיע בעמוד, וחודש עבודה נספר פעם אחת.</p>
+    <h3>ארבע בדיקות בלי AI</h3>
+    <p>קבלה לציטוט. לוח שנה לחפיפת תאריכים. עין לטקסט שלא רואים. דרך זולה: עמוד עם טקסט נקי לא נשלח כתמונה.</p>
+    <h3>הכלים</h3>
+    <p>PyMuPDF לקריאת PDF. FastAPI לשרת. מודל טקסט glm-5.3-flash ומודל תמונה glm-4.6v של Z.AI. הבדיקות רצות ב-pytest. אין מסד נתונים, ואין דירוג של אנשים.</p>
+    <h3>מה לא נכנס</h3>
+    <p>מעבדת ONLP באוניברסיטת בר-אילן מפרסמת כלים לעברית: AlephBERT, YAP ו-NEMO. AlephBERT הוא מודל בסיס, לא בודק קבלות. הכלים האלה לא רצים במוצר הזה. תחילית בעברית ועברית הפוכה ייפתרו קודם בכלל, אם בכלל.</p>
+    <p class="soft">קבלה מוכיחה שזה כתוב במסמך. היא לא מוכיחה שזה נכון.</p>
+    <form method="dialog"><button class="go">לסגור</button></form>
+  </dialog>
 
   <script>
     const $ = (id) => document.getElementById(id);
@@ -338,6 +370,7 @@
     });
     $("tabSample").addEventListener("click", () => tab(false));
     $("tabMine").addEventListener("click", () => tab(true));
+    $("openAbout").addEventListener("click", () => $("about").showModal());
     $("mine").addEventListener("submit", async (event) => {
       event.preventDefault();
       const body = new FormData();

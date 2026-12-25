@@ -56,8 +56,13 @@ def test_screen_keeps_the_three_steps_and_the_filters() -> None:
         "לבדיקת אדם",
         "הקובץ והמשרה שלי",
         "איך זה נבדק",
+        "על הפרויקט",
+        "למגייס, 30 שניות",
+        "לחץ על דנה",
     ):
         assert text in html
+    assert 'id="about"' in html
+    assert "<dialog" in html
     assert html.count("<h1") == 1
     assert 'dir="rtl"' in html
     assert '$("go").disabled' in html
