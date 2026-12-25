@@ -65,6 +65,8 @@
 
 ציון למועמד, דירוג, חשבונות, מסד נתונים, React, ופרסום לאינטרנט.
 
+כלי ONLP של בר-אילן לא רצים בליבה. המיפוי לשכבה אופציונלית נמצא ב-[ONLP.md](ONLP.md).
+
 ## English
 
 ### The idea
@@ -93,3 +95,4 @@ Requirements need a receipt too: a skill must appear in the ad as a whole word, 
 - A negation split over two lines is missed, and so is hidden text behind an image.
 - Email or phone inside an image on a page is not masked.
 - PyMuPDF is AGPL.
+- Bar-Ilan ONLP tools are not part of the core. The optional third-layer map is in [ONLP.md](ONLP.md).
