@@ -5,6 +5,8 @@ Everyone here is made up. PDFs are built in memory, so no binary is committed.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pymupdf
 
 JDS: dict[str, dict] = {
@@ -196,13 +198,26 @@ _HEBREW_2: list[_Line] = [
     "The second page is clean English text on purpose.",
     "Weekly files were checked with SQL before each close.",
 ]
-_HEB_FONT = "C:/Windows/Fonts/arial.ttf"
+
+
+def _heb_font() -> str:
+    """A font with Hebrew letters. Windows, Linux, and macOS keep them in different places."""
+    candidates = [
+        Path("C:/Windows/Fonts/arial.ttf"),
+        Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
+        Path("/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"),
+        Path("/System/Library/Fonts/Supplemental/Arial.ttf"),
+    ]
+    for path in candidates:
+        if path.exists():
+            return str(path)
+    raise FileNotFoundError("no font with Hebrew letters")
 
 
 def _one_column(doc: pymupdf.Document, lines: list[_Line], *, hebrew: bool = False) -> None:
     page = doc.new_page()
     if hebrew:
-        page.insert_font(fontname="heb", fontfile=_HEB_FONT)
+        page.insert_font(fontname="heb", fontfile=_heb_font())
     font = "heb" if hebrew else "helv"
     for row, line in enumerate(lines):
         left, right = line if isinstance(line, tuple) else (line, "")
