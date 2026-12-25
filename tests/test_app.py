@@ -59,7 +59,7 @@ def test_screen_keeps_the_three_steps_and_the_filters() -> None:
         assert text in html
     assert html.count("<h1") == 1
     assert 'dir="rtl"' in html
-    assert "$(\"go\").disabled" in html
+    assert '$("go").disabled' in html
     assert html.count('fetch("/api/samples")') == 1
 
 

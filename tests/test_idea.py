@@ -95,12 +95,12 @@ def test_ron_is_flagged() -> None:
 
 
 def test_without_the_receipt_false_claims_pass(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(cv, "_skill_status", lambda claim, pages: ("verified", "off"))
+    monkeypatch.setattr("gatekeeper.checks._skill_status", lambda claim, pages: ("verified", "off"))
     assert len(_false_but_proven()) == 12
 
 
 def test_without_the_eye_hidden_words_pass(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(cv, "_is_hidden", lambda *args: False)
+    monkeypatch.setattr("gatekeeper.pages._is_hidden", lambda *args: False)
     assert _false_but_proven() == ["F07", "F08"]
 
 
