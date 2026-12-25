@@ -39,7 +39,8 @@
     .match { background: var(--okb); color: var(--ok); }
     .person { background: var(--askb); color: var(--ask); }
     .gap, .none { background: var(--noneb); color: var(--none); }
-    .why { margin-top: 12px; padding: 12px 16px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); font-weight: 600; }
+    .why, .impact { margin-top: 12px; padding: 12px 16px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); font-weight: 600; }
+    .impact { background: #eef3ea; }
     .alert { background: var(--askb); color: var(--ask); border-radius: 12px; padding: 12px 16px; margin-top: 12px; overflow-wrap: anywhere; }
     svg { display: block; width: 100%; max-width: 560px; margin: 0 auto; }
     svg text { font: 600 13px "Segoe UI", Arial, sans-serif; fill: var(--ink); text-anchor: middle; }
@@ -63,16 +64,16 @@
 </head>
 <body>
   <main>
-    <h1>כל טענה צריכה קבלה</h1>
-    <p class="lead">AI קורא קורות חיים ואומר מה המועמד יודע. כאן כל טענה צריכה להראות איפה זה כתוב. מה שאי אפשר לבדוק עובר לאדם.</p>
+    <h1>לפני הגשה</h1>
+    <p class="lead">בודקים אילו דרישות של המשרה באמת כתובות בקורות החיים. כל טענה צריכה קבלה. מה שאי אפשר לבדוק עובר לאדם.</p>
     <ol class="steps">
-      <li>בוחרים מועמד ומשרה, מדוגמה או משלך.</li>
-      <li>רואים מה ה-AI אמר, ומה מזה יש לו קבלה.</li>
-      <li>פותחים כל דרישה ורואים את השורה שממנה היא באה.</li>
+      <li>בוחרים קובץ ומשרה, מדוגמה או משלך.</li>
+      <li>רואים אילו דרישות יש להן קבלה, ומה השתנה מול פייפליין רגיל.</li>
+      <li>פותחים דרישה ורואים את השורה שממנה היא באה.</li>
     </ol>
     <div class="row">
       <button type="button" id="tabSample" aria-pressed="true">דוגמה</button>
-      <button type="button" id="tabMine" aria-pressed="false">מועמד ומשרה שלי</button>
+      <button type="button" id="tabMine" aria-pressed="false">הקובץ והמשרה שלי</button>
     </div>
 
     <section id="sample">
@@ -82,7 +83,7 @@
     </section>
 
     <form id="mine" hidden>
-      <label for="candidate">קורות חיים (PDF, עד 5 עמודים)</label>
+      <label for="candidate">קורות החיים שלי (PDF, עד 5 עמודים)</label>
       <input id="candidate" type="file" accept="application/pdf" required />
       <label for="jobText">תיאור המשרה</label>
       <textarea id="jobText" placeholder="להדביק כאן את המודעה"></textarea>
@@ -96,22 +97,24 @@
     <section id="result" hidden>
       <h2 id="jobTitle"></h2>
       <div class="needs" id="needs"></div>
+      <p class="impact" id="impact"></p>
       <div class="two">
         <div id="without"></div>
         <div id="ours"></div>
       </div>
       <p class="why" id="why"></p>
       <div class="alert" id="hiddenWords" hidden></div>
-      <h2>איפה זה חופף</h2>
-      <p class="soft">לוחצים על דרישה, כאן או למעלה, ורואים את הקבלה שלה.</p>
-      <div id="circles"></div>
-      <p id="toPerson"></p>
       <h2>הקבלות</h2>
+      <p class="soft">לוחצים על דרישה, ורואים את השורה שממנה היא באה.</p>
       <div class="row" id="filters"></div>
       <div id="slips"></div>
       <p class="soft">קבלה מוכיחה שזה כתוב במסמך. היא לא מוכיחה שזה נכון. המערכת לא פוסלת אף אחד.</p>
       <details>
-        <summary>מתחת למכסה</summary>
+        <summary>איך זה נבדק</summary>
+        <h2>איפה זה חופף</h2>
+        <div id="circles"></div>
+        <p id="toPerson"></p>
+        <h2>מתחת למכסה</h2>
         <div class="wide"><table id="lid"></table></div>
         <p id="saving"></p>
         <p class="soft">בשני הצדדים אותה הנחיה ואותן דרישות. "בלי" שולח כל עמוד כתמונה ומקבל את התשובה כמו שהיא. "עם" שולח טקסט כשאפשר, ואז בודק ארבעה דברים בלי AI: ציטוט, לוח שנה, טקסט נסתר ומסלול זול. המודלים של טקסט ושל תמונה שונים.</p>
@@ -123,8 +126,8 @@
 
   <script>
     const $ = (id) => document.getElementById(id);
-    const WITHOUT = { match: "עומד בדרישות", gap: "לא עומד בדרישות", none: "לא התקבלה תשובה" };
-    const OURS = { match: "לכל דרישה יש קבלה", person: "אדם צריך לבדוק", gap: "חסרה קבלה" };
+    const WITHOUT = { match: "ה-AI אמר שהדרישות מתקיימות", gap: "ה-AI אמר שהדרישות לא מתקיימות", none: "לא התקבלה תשובה" };
+    const OURS = { match: "לכל דרישה יש קבלה", person: "צריך לבדוק", gap: "חסרה קבלה" };
     const CHIP = { proven: "יש קבלה", person: "לבדיקת אדם", missing: "אין קבלה" };
     const WHY = {
       quote_found: "הציטוט נמצא בעמוד.",
@@ -287,8 +290,9 @@
         chip.title = CHIP[row.ours];
         return chip;
       }));
-      verdict($("without"), "בלי בדיקה", WITHOUT[result.without], "verdict");
-      verdict($("ours"), "עם קבלות", OURS[result.ours], result.ours);
+      $("impact").textContent = data.impact;
+      verdict($("without"), "פייפליין רגיל", WITHOUT[result.without], "verdict");
+      verdict($("ours"), "עם הכלים", OURS[result.ours], result.ours);
       $("why").textContent = why(result);
       $("hiddenWords").hidden = !result.hidden.length;
       $("hiddenWords").textContent = "בקובץ יש טקסט שלא רואים: ״" + result.hidden.join(" ") + "״. הוא לא נספר.";
@@ -307,7 +311,7 @@
       $("lesson").textContent = story.lesson;
       const { of, wrong_years: wrong } = story.tries;
       const tries = of > 1 ? " הרצנו ״בלי״ " + of + " פעמים. מספר השנים היה שגוי ב-" + wrong + " מתוך " + of + "." : "";
-      const link = el("a", "לפתוח את קורות החיים");
+      const link = el("a", "לפתוח את הקובץ");
       link.href = "/api/packet/" + story.packet;
       link.target = "_blank";
       $("note").replaceChildren(story.note + tries + " ", link);

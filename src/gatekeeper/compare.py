@@ -106,3 +106,29 @@ def compare(without: dict, ours: dict, job: dict) -> dict:
         "hidden": [page["hidden"] for page in ours["pages"] if page["hidden"]],
         "saving_pct": _saving(without, ours),
     }
+
+
+def impact(without: dict, ours: dict, comparison: dict) -> str:
+    """One line a person can read in a few seconds: what changed against the plain pipeline."""
+    bits: list[str] = []
+    years = next((row for row in comparison["rows"] if row["kind"] == "years"), None)
+    if years and years["said_value"] != years["our_value"]:
+        said = "לא אמר" if years["said_value"] is None else f"{years['said_value']:g}"
+        bits.append(f"נתפסה טעות בשנים: ה-AI אמר {said}, לפי התאריכים {years['our_value']:g}")
+    person = comparison["groups"]["person"]
+    blocked = [label for label in comparison["groups"]["ai_only"] if label not in person]
+    if blocked:
+        bits.append("נחסמו טענות בלי קבלה: " + ", ".join(blocked))
+    if comparison["hidden"]:
+        bits.append("נמצא טקסט שלא רואים בעמוד")
+    if person:
+        bits.append("עברו לבדיקה: " + ", ".join(person))
+    saving = comparison["saving_pct"]
+    if saving is not None:
+        bits.append(f"העלות ירדה ב-{saving}%" if saving >= 0 else f"העלות עלתה ב-{-saving}%")
+    before, after = without["usage"]["seconds"], ours["usage"]["seconds"]
+    if before and after and before != after:
+        bits.append(f"זמן: {before:g} מול {after:g} שניות")
+    if not bits:
+        return "מול פייפליין רגיל: הבדיקה לא שינתה את התשובה."
+    return "מול פייפליין רגיל: " + ". ".join(bits) + "."

@@ -10,7 +10,7 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, Response
 
 from gatekeeper import cv
-from gatekeeper.compare import compare
+from gatekeeper.compare import compare, impact
 from gatekeeper.cv_samples import GOLD, STORIES, build
 
 HERE = Path(__file__).parent
@@ -18,7 +18,7 @@ MAX_JOB_CHARS = 20_000
 BAD_PDF = "הקובץ לא נקרא. צריך PDF בלי סיסמה, עד 5 עמודים ועד 5MB."
 NO_JOB = "לא מצאתי טקסט במשרה. אפשר להדביק את תיאור המשרה."
 NO_NEEDS = "לא מצאתי במשרה כישורים או שנות ניסיון. אפשר להדביק תיאור מפורט יותר."
-MODEL_DOWN = "ה-AI לא ענה. זו תקלה אצלנו, לא תשובה על המועמד. אפשר לנסות שוב."
+MODEL_DOWN = "ה-AI לא ענה. זו תקלה אצלנו, לא תשובה על הקובץ. אפשר לנסות שוב."
 app = FastAPI()
 
 
@@ -69,13 +69,15 @@ def samples() -> dict:
         runs = replay["stories"][name]
         ours, first = runs["ours"], runs["without"][0]
         wrong = [abs((run["claimed_years"] or 0) - ours["years"]) >= 0.5 for run in runs["without"]]
+        comparison = compare(first, ours, story["job"])
         stories.append(
             {
                 "id": name,
                 **story,
                 "without": first,
                 "ours": ours,
-                "comparison": compare(first, ours, story["job"]),
+                "comparison": comparison,
+                "impact": impact(first, ours, comparison),
                 "tries": {"wrong_years": sum(wrong), "of": len(wrong)},
             }
         )
@@ -90,7 +92,7 @@ def run_upload(
     job_text: Annotated[str, Form()] = "",
 ) -> dict:
     if candidate is None:
-        raise HTTPException(400, "חסר קובץ של מועמד.")
+        raise HTTPException(400, "חסר קובץ של קורות חיים.")
     pdf = _read(candidate)
     _pages(pdf)  # refuse a bad file before paying for a call
     text = _job_text(job, job_text)
@@ -105,10 +107,12 @@ def run_upload(
     if "model_error" in (without["error"], ours["error"]):
         raise HTTPException(502, MODEL_DOWN)
     response.headers["cache-control"] = "no-store"
+    comparison = compare(without, ours, needs)
     return {
         "job": needs,
         "models": cv.MODELS,
         "without": without,
         "ours": ours,
-        "comparison": compare(without, ours, needs),
+        "comparison": comparison,
+        "impact": impact(without, ours, comparison),
     }

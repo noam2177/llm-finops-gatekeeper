@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import copy
 
-from gatekeeper.compare import compare
+from gatekeeper.compare import compare, impact
 from gatekeeper.cv import run
 from gatekeeper.cv_samples import build
 from tests.test_cv import JD, SQL_OK, TODAY, FakeModel, answer, job, skill
@@ -91,6 +91,23 @@ def test_a_page_we_did_not_send_is_not_held_against_the_candidate() -> None:
 def test_no_answer_is_not_a_rejection() -> None:
     result = compare(*_pair("not json"), JD)
     assert (result["without"], result["ours"]) == ("none", "person")
+
+
+def test_impact_names_the_years_error_against_the_plain_pipeline() -> None:
+    without, ours = _pair(answer([SQL_OK, PYTHON_OK, TABLEAU_OK], JOBS, 2))
+    line = impact(without, ours, compare(without, ours, {**JD, "min_years": 3}))
+    assert "פייפליין רגיל" in line
+    assert "2" in line and "3" in line
+
+
+def test_impact_does_not_call_a_scan_a_blocked_claim() -> None:
+    sql = skill("SQL", "Wrote SQL queries for the support team.")
+    raw = answer([sql], [job("Junior Analyst", "2024-01", "2024-12")], 1)
+    needs = {"title": "x", "skills": ["SQL"], "min_years": 1}
+    without, ours = _pair(raw, "scanned")
+    line = impact(without, ours, compare(without, ours, needs))
+    assert "עברו לבדיקה" in line
+    assert "נחסמו" not in line
 
 
 def test_hidden_words_raise_a_flag() -> None:

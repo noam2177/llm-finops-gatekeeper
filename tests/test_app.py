@@ -50,17 +50,22 @@ def test_home_page_never_builds_html_from_data() -> None:
 def test_screen_keeps_the_three_steps_and_the_filters() -> None:
     html = client.get("/").text
     for text in (
-        "כל טענה צריכה קבלה",
-        "בוחרים מועמד ומשרה",
+        "לפני הגשה",
+        "קורות החיים שלי",
         "רק ההבדלים",
         "לבדיקת אדם",
-        "מועמד ומשרה שלי",
+        "הקובץ והמשרה שלי",
+        "איך זה נבדק",
     ):
         assert text in html
     assert html.count("<h1") == 1
     assert 'dir="rtl"' in html
     assert '$("go").disabled' in html
     assert html.count('fetch("/api/samples")') == 1
+    assert 'id="impact"' in html
+    assert 'id="without"' in html and 'id="ours"' in html
+    assert "מועמד ומשרה שלי" not in html
+    assert "עומד בדרישות" not in html
 
 
 def test_sample_pdf_opens() -> None:
@@ -76,6 +81,11 @@ def test_samples_need_no_model(monkeypatch: pytest.MonkeyPatch) -> None:
     body = client.get("/api/samples").json()
     assert [story["id"] for story in body["stories"]] == list(STORIES)
     assert all(story["comparison"]["rows"] for story in body["stories"])
+    dana = next(story for story in body["stories"] if story["id"] == "dana")
+    omri = next(story for story in body["stories"] if story["id"] == "omri")
+    assert "2" in dana["impact"] and "3" in dana["impact"]
+    assert "פייפליין רגיל" in dana["impact"]
+    assert "עברו לבדיקה" in omri["impact"] and "נחסמו" not in omri["impact"]
 
 
 def test_upload_shows_a_requirement_the_candidate_lacks(sent: list) -> None:
