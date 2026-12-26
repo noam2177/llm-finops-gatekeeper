@@ -50,6 +50,14 @@
 
 גם הדרישות צריכות קבלה. כישור נשמר רק אם הוא כתוב במודעה כמילה שלמה. מספר שנים נשמר רק עם ציטוט שנמצא במודעה.
 
+### מה נמדד
+
+חמש דמויות מומצאות. ההקלטה מ-25.12.2026. יש 224 בדיקות.
+
+- דנה: ה-AI אמר 2 שנות ניסיון ב-3 מתוך 3 הרצות. לפי התאריכים יש 3. במסלול שלנו הקוד סוגר את הקובץ בלי קריאה למודל.
+- בארבע הדוגמאות הראשונות העלות ירדה בכ-51%, שברי סנט. הזמן היה 18.7 שניות מול 20.6.
+- זה לא מדגם שוק. קורות חיים אמיתיים לא נמדדו.
+
 ### מגבלות
 
 - כל הדמויות מומצאות. קורות חיים אמיתיים לא נמדדו.
@@ -83,6 +91,14 @@ Both sides get the same prompt and the same requirements. The text and vision mo
 A page with under 40 characters has no text layer: samples send it as a picture, uploads do not send it. Reversed Hebrew is not flipped in code: samples send it as a picture, uploads do not send it. Two columns go as a picture. Anything else goes as text. A broken answer from the text path is retried once, with every page as a picture. On clean text, code closes a requirement only with a full line and no negation. If every requirement and the dates close in code, the model is not called.
 
 Requirements need a receipt too: a skill must appear in the ad as a whole word, and years need a quote that is in the ad.
+
+### Measured
+
+Five invented candidates. Recording from 25.12.2026. 224 tests.
+
+- Dana: the AI said 2 years in 3 of 3 runs. The dates give 3. On our path, code closes the file with no model call.
+- On the first four samples, cost fell by about 51%, in fractions of a cent. Time was 18.7 s against 20.6 s.
+- This is not a market sample. Real resumes were not measured.
 
 ### Limits
 
