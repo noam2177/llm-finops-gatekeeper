@@ -1,13 +1,14 @@
-# Task list — AI Job Posting Filter / portfolio
+# משימות — לפני הגשה
 
-Synced with sandbox task board `SBX-006` … `SBX-010` (2026-10-23).
+הדמו הנוכחי בודק קובץ קורות חיים אחד מול משרה אחת. כל טענה צריכה קבלה מהקובץ.
 
-| ID | Status | Owner | Task |
-|----|--------|-------|------|
-| SBX-006 | done | agent | Publish repo: CI green, README, topics, `PORTFOLIO_PUBLISH.md`, push to `main` |
-| SBX-007 | open | **you** | Pin https://github.com/noam2177/llm-finops-gatekeeper on GitHub profile |
-| SBX-008 | open | **you** | Paste resume bullet + LinkedIn blurb from `PORTFOLIO_PUBLISH.md` |
-| SBX-009 | open | **you** | Record ~90s demo (`benchmark --dry-run` + `extract --explain`) |
-| SBX-010 | open | optional | One live run: Ollama + optional cloud key; note latency in README |
+| משימה | מצב | מי |
+| --- | --- | --- |
+| למזג את דמו הקבלות ל-`main` | done | agent |
+| להקליט מחדש את `replay.json` אחרי שער הקוד | done | agent |
+| בדיקה חיה אחת של קריאת משרה מול Z.AI | done | agent |
+| להצמיד את https://github.com/noam2177/llm-finops-gatekeeper בפרופיל GitHub | open | **you** |
+| לכתוב משפט לקורות חיים וללינקדאין על הגרסה הנוכחית | open | **you** |
+| להקליט דמו קצר של המסך: דנה, עומרי, רון | open | **you** |
 
-**Still open elsewhere:** `SBX-005` Mi-Magia Supabase key rotate + RLS (operator only).
+v1 של סינון מודעות עדיין בריפו, כ-CLI. הוא לא המסך הראשי.

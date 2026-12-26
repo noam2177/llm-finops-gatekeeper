@@ -1,47 +1,38 @@
-# Portfolio publish checklist (5 minutes)
+# פרסום לפורטפוליו
 
-Repo: **https://github.com/noam2177/llm-finops-gatekeeper**
+ריפו: **https://github.com/noam2177/llm-finops-gatekeeper**
 
-## GitHub profile pin (manual — no API in `gh`)
+המוצר הנוכחי: **לפני הגשה**. בודקים אילו דרישות של משרה באמת כתובות בקורות החיים. כל טענה צריכה קבלה. אין קבלה, היא לא נספרת. אי אפשר לבדוק, אדם מחליט.
 
-1. Open https://github.com/noam2177
-2. **Customize your pins** → select **llm-finops-gatekeeper**
-3. Save
+קבלה מוכיחה שזה כתוב במסמך. היא לא מוכיחה שזה נכון.
 
-## Topics (already set via CLI when possible)
+הטקסט הקצר לקורות חיים וללינקדאין ייכתב בנפרד, אחרי הסגירה הזו.
 
-`python`, `llm`, `pydantic`, `finops`, `ollama`, `job-search`, `ai-engineering`
+## הצמדה בפרופיל GitHub
 
-## Resume bullet (English, sanitized)
+1. לפתוח את https://github.com/noam2177
+2. **Customize your pins** ולבחור **llm-finops-gatekeeper**
+3. לשמור
 
-- Built a **tiered LLM pipeline** that filters Senior job scrapes on CPU, extracts `tech_stack` and requirements with **local-first routing**, and escalates to cloud only on **Pydantic** validation failure; dry-run benchmark cut cloud calls **65%** (~**$96 / 10k** postings) with **zero** accepted hallucinations on fixtures.
+## נושאים
 
-## One-liner for interviews
+`python`, `llm`, `fastapi`, `pymupdf`, `job-search`, `ai-engineering`
 
-> CPU gate drops Senior roles before any tokens; local model extracts structured fields; cloud is the exception; abstain beats guessing.
+## מה להראות בדמו
 
-## LinkedIn project blurb
-
-**AI Job Posting Filter** — Open-source Python pipeline for scraped job posts: regex senior gate, Ollama + cloud LLM tiers, strict JSON schema, FinOps ROI dashboard. `pytest` + dry-run demo, no API keys required for reviewers.
-
-## Enable CI (if push of `.github/workflows` was blocked)
-
-```bash
-gh auth refresh -h github.com -s workflow
-git add .github/workflows/ci.yml
-git commit -m "ci: add GitHub Actions test and dry-run benchmark"
-git push
+```text
+pip install -e ".[dev]"
+uvicorn gatekeeper.app:app --port 8765
 ```
 
-Copy from `docs/ci-workflow.example.yml` if the workflow file is missing locally.
+המסך: http://127.0.0.1:8765
 
-## Task board (sandbox)
+1. דנה: ה-AI אמר 2 שנות ניסיון. לפי התאריכים יש 3. הקוד סוגר את הקובץ בלי מודל.
+2. עומרי: עמוד סרוק עובר לאדם.
+3. רון: מילה בלבן על לבן לא נספרת, ויש התרעה.
 
-Tracked as `SBX-006` (done) … `SBX-010` in `BOUND_SANDBOX_ONLY.tasks.json`. Mirror: [`docs/TASKS.md`](TASKS.md).
+הדוגמאות מוקלטות ולא צריכות מפתח. העלאה של קובץ משלך רצה חי וצריכה `GATEKEEPER_CLOUD_API_KEY`.
 
-## Demo commands (screen record ~90s)
+## v1
 
-```bash
-python -m gatekeeper benchmark --dry-run
-python -m gatekeeper extract --file data/fixtures/sample_escalation.txt --dry-run --explain
-```
+סינון מודעות עדיין עובד ב-CLI. המספרים הישנים של dry-run נמצאים ב-[benchmark_results.md](benchmark_results.md). הם לא מתארים את המסך הנוכחי.

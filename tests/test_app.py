@@ -60,6 +60,8 @@ def test_screen_keeps_the_three_steps_and_the_filters() -> None:
         "על הפרויקט",
         "למגייס, 30 שניות",
         "לחץ על דנה",
+        "מה לעשות",
+        "מה רואים",
     ):
         assert text in html
     assert 'id="about"' in html

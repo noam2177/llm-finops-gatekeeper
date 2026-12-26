@@ -81,7 +81,7 @@ def test_dana_gets_a_different_answer_and_the_dates_agree_with_ours() -> None:
 def test_the_calendar_fixes_the_same_answer_not_only_another_model() -> None:
     """Our side also uses a different model. So check the wrong answers themselves."""
     runs = REPLAY["stories"]["dana"]["without"]
-    assert [run["claimed_years"] for run in runs] == [2.0, 2.5, 2.0]
+    assert [run["claimed_years"] for run in runs] == [2.0, 2.0, 2.0]
     assert [run["years"] for run in runs] == [3.0, 3.0, 3.0]
 
 
@@ -137,5 +137,15 @@ def test_the_recording_was_not_edited(name: str) -> None:
     runs = REPLAY["stories"][name]
     for result, force in [(run, True) for run in runs["without"]] + [(runs["ours"], False)]:
         pages = cv.read_pages(pdf, force_vlm=force or result["escalated"])
+        job = STORIES[name]["job"]
+        if not result["raw"]:
+            closed = cv.close_from_text(pages, job)
+            assert closed is not None
+            assert result["usage"]["prompt_tokens"] == 0
+            assert {key: result[key] for key in closed} == closed
+            continue
         again = cv.check(result["raw"], pages, TODAY)
+        # Remainder answers keep a code receipt when the model left that skill out.
+        if not force and not result["escalated"] and all(page.route == "text" for page in pages):
+            again = cv._merge_code_skills(again, pages, job)
         assert again == {key: result[key] for key in again}
